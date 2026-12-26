@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src https://trsrwiptregwcooqebtm.supabase.co; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RF Moliya</title>
+  <link rel="icon" href="v-451af1ca1a/logo.svg">
+  <link rel="stylesheet" href="v-451af1ca1a/style.css">
+  <link rel="stylesheet" href="v-451af1ca1a/extra.css">
+  <script type="module" src="v-451af1ca1a/app.js"></script>
+</head>
+<body>
+  <main id="login" class="auth" hidden>
+    <form id="login-form" class="card" novalidate>
+      <div class="brand"><img class="logo" src="v-451af1ca1a/logo.svg" alt=""><span>RF <b>Moliya</b></span></div>
+      <h1>Tizimga kirish</h1>
+      <div class="sub">Edu tizimdagi raqamingiz va parolingiz bilan kiring.</div>
+      <div class="field">
+        <label for="phone">Telefon raqam</label>
+        <div class="phone"><span>+998</span><input id="phone" class="input" name="phone" type="tel" inputmode="tel" autocomplete="username" placeholder="90 123 45 67"></div>
+      </div>
+      <div class="field">
+        <label for="code">Parol</label>
+        <div class="pw-wrap"><input id="code" class="input" name="code" type="password" autocomplete="current-password"><button id="pw-eye" class="pw-eye" type="button" aria-label="Parolni ko'rsatish" aria-pressed="false"></button></div>
+      </div>
+      <p id="login-error" class="err" role="alert"></p>
+      <button class="btn pri wide" type="submit">Kirish</button>
+    </form>
+  </main>
+
+  <div id="app" class="shell" hidden>
+    <header class="topbar">
+      <button id="burger" class="burger" type="button" aria-label="Menyu" aria-expanded="false"></button>
+      <img class="logo" src="v-451af1ca1a/logo.svg" alt=""><span id="tb-title" class="tb-title"></span>
+    </header>
+    <div id="side-overlay" class="side-overlay"></div>
+    <aside class="side">
+      <button id="side-toggle" class="side-toggle" type="button"></button>
+      <div class="brand"><img class="logo" src="v-451af1ca1a/logo.svg" alt=""><span class="lbl">RF <b>Moliya</b></span></div>
+      <nav id="nav" class="nav" aria-label="Asosiy menyu"></nav>
+      <div class="me">
+        <div id="who" class="nm lbl"></div>
+        <div id="role" class="rl lbl"></div>
+        <button id="logout" class="btn sm logout" type="button" title="Chiqish"></button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="hist-nav">
+        <button id="go-back" type="button" aria-label="Orqaga"></button>
+        <button id="go-next" type="button" aria-label="Oldinga"></button>
+      </div>
+      <p id="denied" class="err" hidden></p>
+      <p id="load-error" class="err" role="alert" hidden></p>
+      <div id="view"></div>
+    </main>
+  </div>
+
+</body>
+</html>

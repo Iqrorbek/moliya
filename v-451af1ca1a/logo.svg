@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" role="img" aria-label="RF Moliya">
+  <rect x="4" y="8" width="1247" height="1238" rx="243" fill="#ff6000"/>
+  <g fill="#fff">
+    <path d="M152 242a30 30 0 0 1 60 0V988H1122a27 27 0 0 1 0 54H187a35 35 0 0 1-35-35z"/>
+    <rect x="291" y="733" width="169" height="233" rx="20"/>
+    <rect x="507" y="567" width="162" height="399" rx="20"/>
+    <rect x="721" y="612" width="160" height="354" rx="20"/>
+    <rect x="929" y="431" width="173" height="535" rx="20"/>
+    <path d="M934 221 1127 185 1077 373 1032 274 1014 256z" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+  </g>
+  <path d="M289 664 637 389 779 492 1040 262" fill="none" stroke="#fff" stroke-width="55" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

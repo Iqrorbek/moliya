@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 -1 66 66">
+  <defs>
+    <radialGradient id="f" cx=".62" cy=".3" r=".78"><stop offset="0" stop-color="#ffcf52"/><stop offset=".45" stop-color="#fdb62f"/><stop offset=".78" stop-color="#e2911f"/><stop offset="1" stop-color="#b9661a"/></radialGradient>
+    <linearGradient id="h" gradientUnits="userSpaceOnUse" x1="22" y1="6" x2="22" y2="29"><stop offset="0" stop-color="#ff8f0f"/><stop offset=".45" stop-color="#ffa522"/><stop offset=".75" stop-color="#ffb93c"/><stop offset="1" stop-color="#ef9420"/></linearGradient>
+    <radialGradient id="w" cx=".55" cy=".4" r=".62"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#fbfaf9"/><stop offset="1" stop-color="#d5cdc8"/></radialGradient>
+    <radialGradient id="i"><stop offset=".5" stop-color="#1d3a45"/><stop offset=".8" stop-color="#3a7f94"/><stop offset="1" stop-color="#1f4a59"/></radialGradient>
+    <radialGradient id="s"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g"><stop offset=".45" stop-color="#f7a34a" stop-opacity=".28"/><stop offset="1" stop-color="#f7a34a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="42" cy="38" rx="27" ry="25" fill="url(#g)"/>
+  <!-- 5 soniyalik davr: boshida qisqa salom, qolgan vaqt qimirlamaydi -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="0 43 56;-4 43 56;4 43 56;-3 43 56;0 43 56;0 43 56" keyTimes="0;.08;.18;.27;.34;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;0 0 1 1" dur="5s" repeatCount="indefinite"/>
+    <circle cx="43.300" cy="35.600" r="21" fill="url(#f)"/>
+    <ellipse cx="46" cy="17.800" rx="8" ry="2.500" fill="url(#s)" transform="rotate(10 46 17.800)"/>
+    <ellipse cx="25.700" cy="33.500" rx="1.300" ry="3.200" fill="url(#s)" transform="rotate(8 25.700 33.500)"/>
+    <g fill="none" stroke="#97481a" stroke-width="1.700" stroke-linecap="round"><path d="M33.600 15.900Q37.500 12 43.800 13.300"/><path d="M56.600 16.600Q60.600 17.600 62.300 22.200"/></g>
+    <ellipse cx="37.700" cy="27.300" rx="8" ry="7.800" fill="#e07f1c"/><ellipse cx="54" cy="30.700" rx="6.400" ry="8.500" fill="#e07f1c" transform="rotate(-12 54 30.700)"/>
+    <ellipse cx="37.700" cy="27.900" rx="7.500" ry="7.200" fill="url(#w)"/><ellipse cx="54" cy="31.300" rx="5.900" ry="8" fill="url(#w)" transform="rotate(-12 54 31.300)"/>
+    <circle cx="40" cy="28.500" r="4.300" fill="url(#i)"/><circle cx="51.400" cy="30.800" r="3.800" fill="url(#i)"/>
+    <circle cx="40.100" cy="28.500" r="2.300" fill="#140c0a"/><circle cx="51.400" cy="30.800" r="2.100" fill="#140c0a"/>
+    <circle cx="41.500" cy="27.700" r="1.150" fill="#fff"/><circle cx="52.700" cy="30.200" r="1.050" fill="#fff"/>
+    <path d="M35.700 41Q38.300 46.600 44.300 46.800 48.700 46.700 51.700 44.300" fill="none" stroke="#97410f" stroke-width="1.250" stroke-linecap="round"/><circle cx="51.800" cy="44.200" r=".85" fill="#97410f"/>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0 23 28;-15 23 28;15 23 28;-15 23 28;15 23 28;0 23 28;0 23 28" keyTimes="0;.05;.12;.19;.26;.34;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;0 0 1 1" dur="5s" repeatCount="indefinite"/>
+      <path d="M23 26.500 27.500 28.500" stroke="#e98d1e" stroke-width="5" stroke-linecap="round"/>
+      <g fill="none" stroke="url(#h)" stroke-width="3.500" stroke-linecap="round"><path d="M12.400 13.700 17.500 20"/><path d="M15.900 9.800 19.500 18"/><path d="M21 7.700 21.300 17"/><path d="M26.400 6.900 24.300 17"/><path d="M30 12.300 28 20"/></g>
+      <path d="M15.600 18.800Q18.500 14.600 22.500 15.200 27.500 14.800 29.500 18.200 30.300 22.500 27 26.300 23.500 29.500 20 27.300 16.800 23.500 15.600 18.800z" fill="url(#h)"/>
+    </g>
+  </g>
+</svg>
