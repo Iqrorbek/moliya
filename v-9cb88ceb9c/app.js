@@ -3,6 +3,7 @@ import { createChat } from "./chat.js";
 import { groupPage, groupsPage, resetGroups } from "./groups.js";
 import { $, esc, num, telText } from "./format.js";
 import { homeBusy, homePage, resetHome } from "./home.js";
+import { enter, jump } from "./motion.js";
 import { ratingPage, resetRating } from "./rating.js";
 import { reportsPage, resetReports } from "./reports.js";
 import { activePage, allPage, archivePage, filterDue, keepShown, phoneColor, resetLists, shownStudent } from "./students.js";
@@ -82,11 +83,11 @@ const app = {
   noteCell,
   /** Bosh sahifadagi karta "Aktiv qarzdorlar" ni kerakli filtr bilan ochadi. */
   showDue: filterDue,
-  redraw() { const y = scrollY; render(); scrollTo(0, y); },
+  redraw() { const y = scrollY; render(); jump(y); },
   /** O'quvchi sahifasida yangilangan ma'lumot ro'yxatlarda ham ko'rinadi. */
   update(student) {
-    const { name, phone, phones, payDate, payDay, managerId, debt, credit } = student;
-    for (const x of [db.students.find((s) => s.id === student.id), db.newcomers.find((s) => s.id === student.id), shownStudent(student.id)]) if (x) Object.assign(x, { name, phone, phones, payDate, payDay, managerId, debt, credit });
+    const { name, phone, phones, payDate, payDay, managerId, financier, debt, credit } = student;
+    for (const x of [db.students.find((s) => s.id === student.id), db.newcomers.find((s) => s.id === student.id), shownStudent(student.id)]) if (x) Object.assign(x, { name, phone, phones, payDate, payDay, managerId, financier, debt, credit });
   },
   commented(student, last) { commented(student, last); chat.forget(); },
   paid,
@@ -115,7 +116,7 @@ async function settle() {
   if (chat.isOpen()) return void (stale = true);
   if (!db || location.hash !== at || route()[0] === "oquvchi") return;
   render();
-  scrollTo(0, y);
+  jump(y);
 }
 const chat = createChat({ onUnauthorized: () => showLogin(), onChange: commented, onPaid: paid, onClose: () => settle() });
 /** Jadvaldagi oxirgi izoh matnini almashtiradi; tugma joyida qoladi, chunki oyna unga bog'langan. */
@@ -166,7 +167,7 @@ async function needArchive(fresh = false) {
   if (route()[0] === "arxiv") {
     const typing = document.activeElement?.closest?.("input, select, textarea");
     if (!db.archive.ready) for (const el of document.querySelectorAll("[data-archive]")) el.textContent = archiveText();
-    else if (!arxivShown || (!chat.isOpen() && !typing)) { const y = scrollY; render(); scrollTo(0, y); }
+    else if (!arxivShown || (!chat.isOpen() && !typing)) { const y = scrollY; render(); jump(y); }
   }
   if (again) needArchive(true);
 }
@@ -202,6 +203,7 @@ function showLogin() {
   resetReports();
   clearTimeout(archiveTimer);
   hideWelcome();
+  entered = false;
   $("view").innerHTML = "";
   $("app").hidden = true;
   $("login").hidden = false;
@@ -253,6 +255,7 @@ function fail(error) {
   if (!db && error) $("view").innerHTML = `<div class="card panel"><p class="empty">Ma'lumot yuklanmadi. Internetni tekshiring. Dastur o'zi qayta urinyapti…</p></div>`;
 }
 
+let entered = false;
 async function load(refresh = false, background = false, fresh = false) {
   let error = "";
   const slow = setTimeout(() => { if (!db) showLoading(); }, 300);
@@ -283,6 +286,7 @@ async function load(refresh = false, background = false, fresh = false) {
   if (error && !db) retry(() => load());
   watchArchive();
   if (db) render(background);
+  if (db && !entered) { entered = true; enter(); } // birinchi ochilishda
   if (!error && db?.stale) freshen();
   return !error;
 }
@@ -293,7 +297,7 @@ async function freshen() {
   if (!["faol", "arxiv", "oquvchilar", "guruhlar", "guruh"].includes(page) || typing || document.querySelector("#view .cb input:checked")) return;
   const y = scrollY;
   render();
-  scrollTo(0, y);
+  jump(y);
 }
 
 $("login-form").onsubmit = async (e) => {
@@ -375,10 +379,15 @@ $("go-back").onclick = () => history.back();
 $("go-next").onclick = () => history.forward();
 
 setMini(store.get("mini") === "1");
+let lastPlace = route().slice(0, 2).join("/");
 addEventListener("hashchange", () => {
   // Sayt yangilangan bo'lsa, boshqa sahifaga o'tganda yangi kod olinadi. Yozib qo'yilgan izoh bo'lsa, yo'qolmasligi uchun kutiladi.
   if (outdated && user && !chat.hasDraft() && !studentDraft()) return location.reload();
   render();
-  scrollTo(0, 0);
+  jump(0);
+  // O'quvchi sahifasida faqat bo'lim almashsa, sahifa qayta chiqmaydi.
+  const place = route().slice(0, 2).join("/");
+  if (place !== lastPlace) enter();
+  lastPlace = place;
 });
 start();

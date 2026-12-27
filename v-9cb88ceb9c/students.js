@@ -1,12 +1,13 @@
+import { glide } from "./motion.js";
 import { ask } from "./net.js";
 /** O'quvchilar, Aktiv qarzdorlar va Arxiv qarzdorlar: bitta jadval, uch xil ro'yxat. */
-import { $, balanceHtml, dateOf, dmy, esc, matches, MONTHS, num, som, tel, team } from "./format.js";
+import { $, balanceHtml, dateOf, dmy, esc, matches, MONTHS, num, som, tel } from "./format.js";
 import { icon, picker, telegram } from "./ui.js";
 
 const ROWS = [10, 20, 50, 100];
 let perPage = 10; // har doim 10 tadan boshlanadi; o'zgartirilsa, sahifa yangilanguncha turadi
 const rowsPerPage = () => perPage;
-const blank = () => ({ q: "", manager: "", kind: "", state: "", due: "", period: "", from: "", to: "", page: 1 });
+const blank = () => ({ q: "", financier: "", kind: "", state: "", due: "", period: "", from: "", to: "", page: 1 });
 // "Barcha" da eng tepada hali o'qimagan yangilar turadi (izohi ham, tranzaksiyasi ham yo'q), shuning uchun Aktiv'dan ochiladi.
 const first = (k) => ({ ...blank(), ...(k === "oquvchilar" && { state: "active" }) });
 const ui = { oquvchilar: first("oquvchilar"), faol: blank(), arxiv: blank() };
@@ -38,12 +39,13 @@ const LEGEND = `<div class="phone-legend"><span><i class="pl green"></i>Bugun bo
 const status = (s) => (s.debt ? `<span class="kbadge k-debt">Qarzdor</span>` : s.credit ? `<span class="kbadge k-payment">Haqdor</span>` : `<span class="kbadge k-zero">Qarzi yo'q</span>`);
 const SECTIONS = { active: ["Aktiv", "k-payment"], archive: ["Arxiv", "k-zero"], new: ["Yangi", "k-new"] };
 const section = (s) => { const [t, c] = SECTIONS[s.section] ?? []; return t ? `<span class="kbadge ${c}">${t}</span>` : `<span class="muted">Belgilanmagan</span>`; };
-/** Edu tizimdagidek: menejer alohida ustunda. */
-const manager = ["Menejer", (s, db) => (!s.managerId ? "" : s.managerId === db.managerId ? `<span class="mgr-tag mine">Sizniki</span>` : esc(db.managers[s.managerId] ?? ""))];
+/** Edu tizimdagi "Moliyachisi" alohida ustunda. */
+const financier = ["Moliyachi", (s) => esc(s.financier ?? "")];
+export const financiers = (db) => (db.financiers ?? []).map((x) => [x, x]);
 const EXTRA = {
-  oquvchilar: [["O'quvchi holati", section], manager, ["Guruhi", (s) => (s.section === "archive" ? "" : `<div class="grp-cell" title="${esc(s.groupName)}">${esc(s.groupName)}</div>`)], ["Qarz holati", status]],
-  faol: [manager],
-  arxiv: [manager, ["Arxivlangan", (s) => dmy(dateOf(s.archivedAt))]],
+  oquvchilar: [["O'quvchi holati", section], financier, ["Guruhi", (s) => (s.section === "archive" ? "" : `<div class="grp-cell" title="${esc(s.groupName)}">${esc(s.groupName)}</div>`)], ["Qarz holati", status]],
+  faol: [financier],
+  arxiv: [financier, ["Arxivlangan", (s) => dmy(dateOf(s.archivedAt))]],
 };
 function table(db, key, rows, start, empty) {
   if (!rows.length) return `<div class="tbl-wrap"><div class="empty">${empty}</div></div>`;
@@ -73,13 +75,13 @@ function pager(total, page) {
 }
 
 /* ---------- filtrlar ---------- */
-const managerItems = (db, key) => [...(db.managerId ? [["me", "Mening o'quvchilarim"]] : []), ...(key === "oquvchilar" ? [] : [["none", "Biriktirilmagan"]]), ...team(db)];
+const financierItems = (db, key) => [...(db.managerId ? [["me", "Mening o'quvchilarim"]] : []), ...(key === "oquvchilar" ? [] : [["none", "Biriktirilmagan"]]), ...financiers(db)];
 function toolbar(db, key, f) {
   const extra = key === "oquvchilar"
     ? `<select class="input" name="state" aria-label="Edu tizimdagi bo'lim">${[["active", "Aktiv"], ["archive", "Arxiv"], ["new", "Yangi"], ["", "Barcha bo'limlar"]].map(([v, t]) => `<option value="${v}"${v === f.state ? " selected" : ""}>${t}</option>`).join("")}</select><div class="seg" role="group" aria-label="Holati">${[["", "Hammasi"], ["debt", "Qarzdorlar"], ["credit", "Haqdorlar"]].map(([k, t]) => `<button type="button" data-kind="${k}"${f.kind === k ? ' class="on"' : ""} aria-pressed="${f.kind === k}">${t}</button>`).join("")}</div>`
     : key === "faol" ? `<div class="due"><label class="input tm"><span>To'lov sanasi</span><input type="date" name="due" value="${f.due}"><button type="button" data-nodue aria-label="To'lov sanasi: tozalash"${f.due ? "" : " hidden"}>✕</button></label><label class="chk"><input type="checkbox" role="switch" name="today"${f.due === db.date ? " checked" : ""}> Bugun to'lov qiladiganlar</label></div>` : `<span id="period-chip"></span>`;
   return `<form class="toolbar" id="lt-form"><input class="input search" name="q" type="search" placeholder="Ism yoki telefon bo'yicha qidirish" aria-label="Ism yoki telefon bo'yicha qidirish" value="${esc(f.q)}">
-    ${key === "arxiv" ? "" : `<div class="ssel" id="lt-mgr"></div>`}${extra}</form>`;
+    ${key === "arxiv" ? "" : `<div class="ssel" id="lt-fin"></div>`}${extra}</form>`;
 }
 
 /** Ro'yxatni chizadi. `source(f)` natijasi: {total, debt, credit, rows} yoki {error}. */
@@ -88,16 +90,16 @@ function mount(app, key, box, source, onDraw = () => {}) {
   const f = ui[key];
   box.innerHTML = `${toolbar(db, key, f)}<div id="lt-body"></div>`;
   const body = $("lt-body");
-  let bulkTo = ""; // belgilangan o'quvchilar biriktiriladigan menejer
+  let bulkTo = ""; // belgilangan o'quvchilar biriktiriladigan moliyachi
   const paint = (d) => {
     if (!body.isConnected) return;
     body.removeAttribute("aria-busy");
     if (d.error) return void (body.innerHTML = `<div class="err" role="alert">${esc(d.error)}</div>`);
     const size = rowsPerPage();
     bulkTo = "";
-    body.innerHTML = `<div class="list-top"><span><span class="lt-red">Qarzdor:</span> ${d.debt ? "-" : ""}${num(d.debt)} UZS</span>${key === "oquvchilar" ? `<span><span class="credit">Haqdor:</span> ${num(d.credit)} UZS</span>` : ""}<span class="bulk" id="lt-bulk" hidden><b id="lt-picked"></b><div class="ssel" id="lt-manager"></div><button class="btn pri sm" type="button" id="lt-assign" disabled>Saqlash</button></span><span class="lt-count">Umumiy soni: ${num(d.total)}</span></div><div class="err" id="lt-err" role="alert"></div>
-      ${d.byPhone ? `<p class="muted" role="status">Shu raqam yozilgan hamma o'quvchi ko'rsatilyapti: aktiv ham, arxivdagi ham.</p>` : ""}${LEGEND}${table(db, key, d.rows, (f.page - 1) * size, f.q || f.manager || f.kind || f.state || f.due || f.period ? "Bu filtrga mos o'quvchi topilmadi." : key === "oquvchilar" ? "O'quvchi yo'q." : "Qarzdor o'quvchi yo'q.")}${pager(d.total, f.page)}`;
-    picker($("lt-manager"), { label: "Menejerga biriktirish", all: "Menejerga biriktirish…", none: "Tanlanmagan", items: team(db), value: "", onPick: (v) => { bulkTo = v; $("lt-assign").disabled = !v; } });
+    body.innerHTML = `<div class="list-top"><span><span class="lt-red">Qarzdor:</span> ${d.debt ? "-" : ""}${num(d.debt)} UZS</span>${key === "oquvchilar" ? `<span><span class="credit">Haqdor:</span> ${num(d.credit)} UZS</span>` : ""}<span class="bulk" id="lt-bulk" hidden><b id="lt-picked"></b><div class="ssel" id="lt-to"></div><button class="btn pri sm" type="button" id="lt-assign" disabled>Saqlash</button></span><span class="lt-count">Umumiy soni: ${num(d.total)}</span></div><div class="err" id="lt-err" role="alert"></div>
+      ${d.byPhone ? `<p class="muted" role="status">Shu raqam yozilgan hamma o'quvchi ko'rsatilyapti: aktiv ham, arxivdagi ham.</p>` : ""}${LEGEND}${table(db, key, d.rows, (f.page - 1) * size, f.q || f.financier || f.kind || f.state || f.due || f.period ? "Bu filtrga mos o'quvchi topilmadi." : key === "oquvchilar" ? "O'quvchi yo'q." : "Qarzdor o'quvchi yo'q.")}${pager(d.total, f.page)}`;
+    picker($("lt-to"), { label: "Moliyachiga biriktirish", all: "Moliyachiga biriktirish…", none: "Tanlanmagan", items: financiers(db), value: "", onPick: (v) => { bulkTo = v; $("lt-assign").disabled = !v; } });
   };
   const draw = async () => {
     onDraw(f);
@@ -116,7 +118,7 @@ function mount(app, key, box, source, onDraw = () => {}) {
   const later = (ms) => { clearTimeout(timer); f.page = 1; timer = setTimeout(() => body.isConnected && draw(), ms); };
   const form = $("lt-form");
   form.onsubmit = (e) => { e.preventDefault(); later(0); };
-  if ($("lt-mgr")) picker($("lt-mgr"), { label: "Menejer", all: "Barcha menejerlar", items: managerItems(db, key), value: f.manager, onPick: (v) => { f.manager = v; later(0); } });
+  if ($("lt-fin")) picker($("lt-fin"), { label: "Moliyachi", all: "Barcha moliyachilar", items: financierItems(db, key), value: f.financier, onPick: (v) => { f.financier = v; later(0); } });
   /** Sana, "bugun" belgisi va ✕ bir-biriga mos turadi. */
   const setDue = (day, typing) => {
     f.due = day;
@@ -152,9 +154,9 @@ function mount(app, key, box, source, onDraw = () => {}) {
     all.indeterminate = n > 0 && !all.checked;
   };
   const assign = async () => {
-    const btn = $("lt-assign"), managerId = bulkTo, ids = picked();
-    if (btn.disabled || !managerId || !ids.length) return;
-    const locked = [btn, ...$("lt-manager").querySelectorAll("input, button"), ...body.querySelectorAll(".cb input")];
+    const btn = $("lt-assign"), financier = bulkTo, ids = picked();
+    if (btn.disabled || !financier || !ids.length) return;
+    const locked = [btn, ...$("lt-to").querySelectorAll("input, button"), ...body.querySelectorAll(".cb input")];
     for (const x of locked) x.disabled = true;
     btn.textContent = "Saqlanmoqda…";
     let error = "";
@@ -162,13 +164,13 @@ function mount(app, key, box, source, onDraw = () => {}) {
       // Bittada 20 tadan yuboriladi: ko'p o'quvchi tanlansa ham javob vaqtida keladi.
       const r = { done: [], failed: [] };
       for (let i = 0; i < ids.length && !error; i += 20) {
-        const res = await ask("/api/students/manager", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: ids.slice(i, i + 20), managerId }) });
+        const res = await ask("/api/students/financier", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: ids.slice(i, i + 20), financier }) });
         if (res.status === 401) return app.showLogin();
         const part = await res.json();
         if (!res.ok) error = part.error;
         else { r.done.push(...part.done); r.failed.push(...part.failed); }
       }
-      for (const id of r.done) for (const s of [db.students.find((x) => x.id === id), db.newcomers.find((x) => x.id === id), shown.get(id)]) if (s) s.managerId = managerId;
+      for (const id of r.done) for (const s of [db.students.find((x) => x.id === id), db.newcomers.find((x) => x.id === id), shown.get(id)]) if (s) s.financier = financier;
       if (r.failed.length) error = `${r.failed.length} ta o'quvchi biriktirilmadi: ${r.failed.slice(0, 5).map((x) => `${x.name} (${x.error})`).join(", ")}${r.failed.length > 5 ? " va boshqalar" : ""}.${error ? ` ${error}` : ""}`;
     } catch {
       error = "Server bilan aloqa yo'q. Biriktirilgan-biriktirilmaganini bilish uchun sahifani yangilang.";
@@ -187,7 +189,7 @@ function mount(app, key, box, source, onDraw = () => {}) {
     if (!b || b.disabled) return;
     f.page = Number(b.dataset.page);
     draw();
-    box.scrollIntoView({ block: "start" });
+    glide(box);
   };
   body.onchange = (e) => {
     if ("all" in e.target.dataset) for (const x of picks()) x.checked = e.target.checked;
@@ -201,7 +203,8 @@ function mount(app, key, box, source, onDraw = () => {}) {
   return { redraw: () => { f.page = 1; draw(); } };
 }
 
-const byManager = (db, f) => (s) => !f.manager || (f.manager === "none" ? !s.managerId : s.managerId === (f.manager === "me" ? db.managerId : f.manager));
+/** "Mening o'quvchilarim": edu tizimda menejeri shu xodim bo'lganlar. */
+const byFinancier = (db, f) => (s) => !f.financier || (f.financier === "none" ? !s.financier : f.financier === "me" ? s.managerId === db.managerId : s.financier === f.financier);
 const summary = (rows, f) => ({ total: rows.length, debt: rows.reduce((n, s) => n + s.debt, 0), credit: 0, rows: rows.slice((f.page - 1) * rowsPerPage(), f.page * rowsPerPage()) });
 const search = (f) => (s) => !f.q.trim() || matches(f.q, s.name, s.phone, ...s.phones.map((p) => p.phone));
 
@@ -211,7 +214,7 @@ export function allPage(app, head) {
   $("view").innerHTML = `${head("O'quvchilar", "Bazadagi barcha o'quvchilar — qarzdorlar ham, haqdorlar ham")}<div id="list"></div>`;
   mount(app, "oquvchilar", $("list"), async (f) => {
     const id = ++request;
-    const q = new URLSearchParams({ page: f.page, rows: rowsPerPage(), q: f.q, manager: f.manager === "me" ? db.managerId : f.manager, kind: f.kind, state: f.state });
+    const q = new URLSearchParams({ page: f.page, rows: rowsPerPage(), q: f.q, manager: f.financier === "me" ? db.managerId : "", financier: f.financier === "me" ? "" : f.financier, kind: f.kind, state: f.state });
     try {
       const res = await ask(`/api/students?${q}`);
       if (id !== request) return null; // yangiroq so'rov ketgan
@@ -235,7 +238,7 @@ export function activePage(app, head) {
   $("view").innerHTML = `${head("Aktiv qarzdorlar", "Qarzi bor o'quvchilar. To'lov sanasi tanlansa, shu kunga belgilangan qarzdorlar chiqadi")}<div id="list"></div>`;
   // Sana tanlansa ham faqat qarzdorlar: edu tizimda "Qarzdor" va "To'lov sanasi" filtrlari birga qo'yilganidek.
   const rows = (f) => (f.due ? owingOn(db, f.due).sort((a, b) => b.debt - a.debt) : all);
-  mount(app, "faol", $("list"), (f) => summary(rows(f).filter((s) => byManager(db, f)(s) && search(f)(s)), f));
+  mount(app, "faol", $("list"), (f) => summary(rows(f).filter((s) => byFinancier(db, f)(s) && search(f)(s)), f));
 }
 
 /** `date` dan shuncha oy yoki kun oldingi sana. */
@@ -272,15 +275,13 @@ export function archivePage(app, head, waiting) {
   const range = () => (f.period === "range" ? [f.from || "0000", f.to || "9999"] : [PERIODS.find(([k]) => k === f.period)?.[3] ?? "", "9999"]);
   const inPeriod = (s) => { const [a, b] = range(); return !f.period || (s.day && s.day >= a && s.day <= b); };
   let rows = null;
-  /** Ro'yxat ustida: tanlangan menejer (yoki hamma) undirgan pul va ulushi. */
+  /** Ro'yxat ustida: hamma menejerlar undirgan pul va ulushi. */
   const achieved = () => {
-    const mgr = f.manager === "me" ? db.managerId : f.manager;
-    const mine = (rows ?? []).filter((r) => !mgr || r.managerId === mgr);
-    const sum = (k) => mine.reduce((n, r) => n + r[k], 0);
-    $("ar-ach").innerHTML = rows && mgr !== "none" ? `<div class="ach-box"><span>${mgr ? esc(db.managers[mgr] ?? "") : "Hamma menejerlar"} undirgan</span><b>${som(sum("sum"))}</b></div><div class="ach-box acc"><span>Ulushi</span><b>${som(sum("share"))}</b></div>` : "";
+    const sum = (k) => rows.reduce((n, r) => n + r[k], 0);
+    $("ar-ach").innerHTML = rows ? `<div class="ach-box"><span>Hamma menejerlar undirgan</span><b>${som(sum("sum"))}</b></div><div class="ach-box acc"><span>Ulushi</span><b>${som(sum("share"))}</b></div>` : "";
   };
   collected(app, $("ar-got"), (r) => { rows = r; achieved(); });
-  const list = mount(app, "arxiv", $("list"), () => summary(all.filter((s) => inPeriod(s) && byManager(db, f)(s) && search(f)(s)), f), () => {
+  const list = mount(app, "arxiv", $("list"), () => summary(all.filter((s) => inPeriod(s) && search(f)(s)), f), () => {
     for (const b of $("view").querySelectorAll("[data-period]")) { const on = b.dataset.period === f.period; b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on); }
     achieved();
     const title = f.period === "range" ? `${f.from ? `${dmy(f.from)} dan` : ""} ${f.to ? `${dmy(f.to)} gacha` : ""}`.trim() : PERIODS.find(([k]) => k === f.period)?.[2];
@@ -292,7 +293,7 @@ export function archivePage(app, head, waiting) {
     f.period = period;
     if (period !== "range") $("ar-from").value = $("ar-to").value = f.from = f.to = "";
     list.redraw();
-    if (scroll) $("ar-panel").scrollIntoView({ block: "start", behavior: "smooth" });
+    if (scroll) glide($("ar-panel"));
   };
   $("view").querySelector(".g4").onclick = (e) => {
     const b = e.target.closest("[data-period]");
