@@ -3,7 +3,9 @@ import { createChat } from "./chat.js";
 import { groupPage, groupsPage, resetGroups } from "./groups.js";
 import { $, esc, num, telText } from "./format.js";
 import { homeBusy, homePage, resetHome } from "./home.js";
-import { enter, jump } from "./motion.js";
+import { arrive, enter, jump, slidePill } from "./motion.js";
+import "./place.js";
+import "./glass.js";
 import { ratingPage, resetRating } from "./rating.js";
 import { reportsPage, resetReports } from "./reports.js";
 import { activePage, allPage, archivePage, filterDue, keepShown, phoneColor, resetLists, shownStudent } from "./students.js";
@@ -45,7 +47,18 @@ function drawNav() {
   const page = route()[0] ?? "";
   const cur = page === "guruh" ? "guruhlar" : page === "oquvchi" ? "oquvchilar" : page;
   const pages = PAGES.filter(([k]) => k !== "sozlamalar" || user?.admin);
-  $("nav").innerHTML = pages.map(([k, ic, t]) => `<a href="#/${k}" title="${esc(t)}"${k === cur ? ' class="on" aria-current="page"' : ""}><span class="ic">${icon(ic, ic === "people" ? 24 : 21)}</span><span class="lbl">${esc(t)}</span></a>`).join("");
+  // Menyu har safar qayta chizilmaydi, faqat belgisi ko'chadi: shunda u sirg'alib o'tadi.
+  const nav = $("nav"), key = pages.map(([k]) => k).join();
+  if (nav.dataset.key !== key) {
+    nav.dataset.key = key;
+    nav.innerHTML = '<span class="nav-pill" aria-hidden="true"></span>' + pages.map(([k, ic, t]) => `<a href="#/${k}" data-k="${k}" title="${esc(t)}"><span class="ic">${icon(ic, ic === "people" ? 24 : 21)}</span><span class="lbl">${esc(t)}</span></a>`).join("");
+  }
+  for (const a of nav.querySelectorAll("a")) {
+    const on = a.dataset.k === cur;
+    a.classList.toggle("on", on);
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  slidePill();
   $("tb-title").textContent = pages.find(([k]) => k === cur)?.[2] ?? "RF Moliya";
   const n = window.navigation;
   $("go-back").disabled = n ? !n.canGoBack : false;
@@ -384,7 +397,7 @@ addEventListener("hashchange", () => {
   // Sayt yangilangan bo'lsa, boshqa sahifaga o'tganda yangi kod olinadi. Yozib qo'yilgan izoh bo'lsa, yo'qolmasligi uchun kutiladi.
   if (outdated && user && !chat.hasDraft() && !studentDraft()) return location.reload();
   render();
-  jump(0);
+  arrive();
   // O'quvchi sahifasida faqat bo'lim almashsa, sahifa qayta chiqmaydi.
   const place = route().slice(0, 2).join("/");
   if (place !== lastPlace) enter();
