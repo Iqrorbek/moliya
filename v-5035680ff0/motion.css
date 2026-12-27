@@ -1,0 +1,72 @@
+/* Lenis uslubi: mayin aylantirish, yirik sarlavha, yumshoq paydo bo'lish. Ranglar style.css dagi o'zgaruvchilardan olinadi. */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+:root { --ease: cubic-bezier(.16, 1, .3, 1); }
+
+.scroll-line { position: fixed; inset: 0 0 auto; height: 3px; z-index: 40; pointer-events: none; transform: scaleX(0); transform-origin: 0 0; background: linear-gradient(90deg, #ff8a4c, var(--accent)); }
+
+/* Menyudagi to'q sariq belgi bitta va bo'limdan bo'limga sirg'aladi. Ranglari style.css dagi .nav a.on niki. */
+.nav { position: relative; }
+.nav a { position: relative; }
+.nav a.on, .nav a.on:hover { background: none; box-shadow: none; font-weight: 500; -webkit-text-stroke: .35px currentColor; }
+.nav-pill { position: absolute; left: 0; right: 0; top: 0; border-radius: 13px; background: linear-gradient(135deg, #ff6a2b 0%, #ea5418 55%, #e04a0f 100%); box-shadow: 0 8px 20px -4px rgba(234, 84, 24, .45), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.nav-pill.off { opacity: 0; }
+/* Yon aylantirish chizig'ining joyi doim band: uzun va qisqa sahifa almashganda kenglik siljimaydi. */
+html { scrollbar-gutter: stable; }
+
+/* Aylantirganda tepada turadigan chiziq: sahifa nomi, bo'limlar, tepaga qaytish. */
+.here { position: sticky; top: 0; height: 0; z-index: 15; }
+.here-in { position: absolute; left: -28px; right: -28px; top: 0; height: 54px; padding: 0 28px; display: flex; align-items: center; gap: 22px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); border-bottom: 1px solid #edf0f4; opacity: 0; visibility: hidden; transform: translateY(-100%); }
+.here.show .here-in { opacity: 1; visibility: visible; transform: none; }
+.here-name { font-size: 18px; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.here-list { display: flex; gap: 4px; min-width: 0; flex: 1; overflow: hidden; }
+.here-list button { border: 0; background: none; border-radius: 999px; padding: 6px 12px; font-size: 13.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; cursor: pointer; }
+.here-list button:hover { color: var(--text); background: #f1f5f9; }
+.here-list button.on { color: var(--text); background: #f1f5f9; font-weight: 600; }
+.here-up { flex: none; margin-left: auto; width: 34px; height: 34px; border: 1px solid #e2e8f0; border-radius: 50%; background: #fff; color: #475569; cursor: pointer; }
+.here-up:hover { color: var(--text); background: #f1f5f9; }
+@media (max-width: 800px) { .here { display: none; } }
+@media print { .here { display: none; } }
+
+.head { margin-bottom: 26px; }
+.head h1 { font-size: clamp(34px, 4.8vw, 72px); line-height: 1.02; letter-spacing: -.045em; font-weight: 750; }
+.head .sub { font-size: clamp(15px, 1.2vw, 18px); margin-top: 12px; }
+.hello.card h1 { font-size: clamp(30px, 4vw, 58px); line-height: 1.06; letter-spacing: -.04em; }
+.stu-id h1 { font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -.03em; }
+.card h3.ttl { font-size: clamp(16px, 1.4vw, 20px); letter-spacing: -.015em; }
+.kpi .lb { letter-spacing: -.01em; }
+.kpi .vl { font-size: clamp(30px, 3vw, 46px); line-height: 1.1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.card { border-radius: 24px; }
+.grid { gap: 18px; }
+.mt { margin-top: 18px; }
+.card.fs-panel { border-radius: 0; }
+.tbl-wrap { border-radius: 16px; }
+.edu-tbl td { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .kpi, .kpi-btn, .rep-card { transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .2s; }
+  .kpi-ic { transition: transform .6s var(--ease); }
+  .btn { transition: transform .35s var(--ease), background .15s, box-shadow .35s var(--ease); }
+  .btn:active:not(:disabled) { transform: scale(.96); }
+  .nav a { transition: background .2s, color .3s, transform .45s var(--ease); }
+  .nav a .ic { transition: color .3s; }
+  .nav-pill { transition: transform .42s cubic-bezier(.4, 0, .2, 1), opacity .2s; will-change: transform; }
+  @media (hover: hover) {
+    a.kpi:hover, .kpi-btn:hover, .rep-card:hover { transform: translateY(-5px); box-shadow: 0 22px 40px -20px rgba(15, 23, 42, .28); }
+    a.kpi:hover .kpi-ic, .kpi-btn:hover .kpi-ic { transform: scale(1.12) rotate(-6deg); }
+    .shell:not(.mini) .nav a:not(.on):hover { transform: translateX(5px); }
+    .edu-tbl tbody tr td { transition: background .2s; }
+  }
+
+  @keyframes mv-rise { from { opacity: 0; transform: translateY(56px) scale(.98); } }
+  @keyframes mv-bar { from { transform: scaleY(0); } }
+  @keyframes mv-track { from { transform: scaleX(0); } }
+  .rise .chart .col { transform-origin: 50% 100%; animation: mv-bar .9s .15s var(--ease) backwards; }
+  .rise .hb-fill { transform-origin: 0 50%; animation: mv-track .9s .15s var(--ease) backwards; }
+  .wait { opacity: 0; }
+  .rise { animation: mv-rise 1.1s var(--ease) backwards; }
+  .here-in { transition: transform .5s var(--ease), opacity .3s, visibility .3s; }
+  .here-list button { transition: color .25s, background .25s; }
+}
+@media print { .wait { opacity: 1; } .scroll-line { display: none; } }
+@media (max-width: 800px) { .head { margin-bottom: 18px; } }
