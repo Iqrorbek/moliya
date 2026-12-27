@@ -1,31 +1,8 @@
-/** Suyuq shisha: ortidagi rang, kursor ostidagi yorug'lik va orqaga/oldinga tugmasining linzasi. Ko'rinishi glass.css da. */
+/** Suyuq shisha: ortidagi fon va orqaga/oldinga tugmasining linzasi. Ko'rinishi glass.css da. */
 const aura = document.createElement("div");
 aura.className = "aura";
 aura.setAttribute("aria-hidden", "true");
 document.body.prepend(aura);
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-// Fon sahifadan sekinroq suriladi: panellar uning ustida turgandek ko'rinadi.
-addEventListener("scroll", () => { if (!calm.matches) aura.style.transform = `translateY(${-Math.min(innerHeight * 0.28, scrollY * 0.1)}px)`; }, { passive: true });
-
-/* ---------- kursor ostidagi yorug'lik ---------- */
-const LIT = ".kpi, .hello, .rep-card, .stu-head, .chess-pod, #login-form";
-let lit = null, x = 0, y = 0, asked = false;
-const off = () => { lit?.style.removeProperty("--mx"); lit?.style.removeProperty("--my"); lit = null; };
-if (matchMedia("(hover: hover)").matches) document.addEventListener("pointermove", (e) => {
-  const el = e.target.closest?.(LIT);
-  if (el !== lit) { off(); lit = el; }
-  if (!lit) return;
-  x = e.clientX; y = e.clientY;
-  if (asked) return;
-  asked = true;
-  requestAnimationFrame(() => {
-    asked = false;
-    if (!lit) return;
-    const box = lit.getBoundingClientRect();
-    lit.style.setProperty("--mx", `${Math.round(x - box.left)}px`);
-    lit.style.setProperty("--my", `${Math.round(y - box.top)}px`);
-  });
-}, { passive: true });
 
 /* ---------- linza: chetiga yaqin joyda ortidagi narsa egilib ko'rinadi ---------- */
 const NS = "http://www.w3.org/2000/svg";
