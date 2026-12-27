@@ -27,5 +27,3 @@ export const matches = (q, ...fields) => {
   const phone = /^[\d\s+()-]+$/.test(q) && digits;
   return phone ? fields.some((f) => String(f).replace(/\D/g, "").includes(digits)) : text.includes(q.trim().toLowerCase());
 };
-/** Tanlash uchun menejerlar: faqat filialda hozir ishlaydiganlar. Ketganlarning ismi jadvalda ko'rinaveradi. */
-export const team = (db) => Object.entries(db.managers).filter(([id]) => !db.staff || db.staff.includes(id)).sort((a, b) => a[1].localeCompare(b[1]));

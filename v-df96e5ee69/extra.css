@@ -114,7 +114,7 @@ tr.click { cursor: pointer; }
 .k-new { background: #e0f2fe; color: #0369a1; }
 .arch-head { margin-bottom: 18px; }
 .got-wait { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: var(--amber-soft); color: var(--amber); font-size: 14px; }
-@media (max-width: 560px) { #lt-mgr { width: 100%; } }
+@media (max-width: 560px) { #lt-fin { width: 100%; } }
 .cnt { min-width: 34px; padding: 4px 8px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .medal { vertical-align: middle; }
 .medal .rb { fill: #ff6a2b; } .medal .st { fill: #fff; }
@@ -145,7 +145,7 @@ tr.click { cursor: pointer; }
 .tm-pw .input { width: 160px; }
 #rp-who { width: 300px; max-width: 100%; }
 .stu-admin .ssel { width: 280px; max-width: 100%; }
-#lt-manager { width: 240px; }
+#lt-to { width: 240px; }
 .rp-scroll th { position: sticky; top: 0; z-index: 1; box-shadow: 0 1px 0 var(--line-o); } /* surilganda sarlavha joyida qoladi */
 .stu-cover { flex: 0 1 340px; min-width: 260px; align-self: flex-start; border: 1px solid var(--line-o); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
 .cov-top { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }

@@ -85,8 +85,8 @@ const app = {
   redraw() { const y = scrollY; render(); scrollTo(0, y); },
   /** O'quvchi sahifasida yangilangan ma'lumot ro'yxatlarda ham ko'rinadi. */
   update(student) {
-    const { name, phone, phones, payDate, managerId, debt, credit } = student;
-    for (const x of [db.students.find((s) => s.id === student.id), db.newcomers.find((s) => s.id === student.id), shownStudent(student.id)]) if (x) Object.assign(x, { name, phone, phones, payDate, managerId, debt, credit });
+    const { name, phone, phones, payDate, payDay, managerId, financier, debt, credit } = student;
+    for (const x of [db.students.find((s) => s.id === student.id), db.newcomers.find((s) => s.id === student.id), shownStudent(student.id)]) if (x) Object.assign(x, { name, phone, phones, payDate, payDay, managerId, financier, debt, credit });
   },
   commented(student, last) { commented(student, last); chat.forget(); },
   paid,

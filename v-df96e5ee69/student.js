@@ -1,8 +1,8 @@
 import { ask } from "./net.js";
 /** O'quvchi sahifasi: Tahrirlash, Izohlar, Tranzaksiyalar tarixi, Guruhlar. */
 import { bookButton, composerHtml, createComposer, paymentParts, unsaved } from "./compose.js";
-import { $, balanceHtml, dateOf, dateTime, dmy, esc, MONTHS, num, som, tel, telText, team } from "./format.js";
-import { back as before } from "./students.js";
+import { $, balanceHtml, dateOf, dateTime, dmy, esc, MONTHS, num, som, tel, telText } from "./format.js";
+import { back as before, financiers } from "./students.js";
 import { icon, picker, telegram } from "./ui.js";
 
 const TABS = [["", "Tahrirlash"], ["izohlar", "Izohlar"], ["tranzaksiyalar", "Tranzaksiyalar tarixi"], ["guruhlar", "Guruhlar"]];
@@ -84,11 +84,10 @@ function coverage(card, today) {
     : `<ul class="cov-days">${days.map((x) => { const t = x.covered ? "balans yetadi" : "balans yetmaydi"; return `<li${x.covered ? "" : ` class="cov-no"`} title="${dmy(x.date)}: ${t}">${+x.date.slice(8)}<span class="sr">, ${t}</span></li>`; }).join("")}</ul>`}</div>`;
 }
 function drawChips(p) {
-  const { db } = p, { student: s, left } = p.card;
+  const { student: s, left } = p.card;
   // Edu tizimdagi hisob: oy oxirigacha qolgan darslar narxidan balans ayiriladi. Edu narx bermasa (arxivda), faqat qarz.
   const must = left ? Math.max(0, left.price - (s.credit - s.debt)) : s.debt;
-  const date = !s.payDate ? "" : s.payDate < db.date ? " bad" : s.payDate === db.date ? " hot" : " warn";
-  $("st-chips").innerHTML = `${left ? `<span class="schip">Qolgan darslar soni: <b>${num(left.lessons)}</b></span>` : ""}<span class="schip${s.debt ? " bad" : ""}">To'lanish kerak: <b>${som(must)}</b></span><span class="schip">Balans: <b>${balanceHtml(s)}</b></span><span class="schip${date}">To'lov sanasi: <b>${dmy(s.payDate) || "belgilanmagan"}</b></span>`;
+  $("st-chips").innerHTML = `${left ? `<span class="schip">Qolgan darslar soni: <b>${num(left.lessons)}</b></span>` : ""}<span class="schip${s.debt ? " bad" : ""}">To'lanish kerak: <b>${som(must)}</b></span><span class="schip">Balans: <b>${balanceHtml(s)}</b></span>`;
 }
 function count(p) {
   const el = $("st-count");
@@ -116,9 +115,9 @@ function editTab(p, message = "") {
     <button class="btn sm" type="button" id="ed-add">+ Raqam qo'shish</button>
     <div class="err" id="ed-err" role="alert"></div><div class="ok-msg" id="ed-ok" role="status">${esc(message)}</div>
     <div class="mt"><button class="btn pri" type="submit">Saqlash</button></div></form>
-    <form class="stu-admin" id="ed-manager"><div class="field"><label for="ed-mgr${s.managerId ? "" : "-in"}">Biriktirilgan menejer</label>${s.managerId ? `<input class="input" id="ed-mgr" value="${esc(db.managers[s.managerId] ?? card.managerName)}" disabled>` : `<div class="ssel" id="ed-mgr"></div>`}</div>
+    <form class="stu-admin" id="ed-financier"><div class="field"><label for="ed-fin${s.financier ? "" : "-in"}">Biriktirilgan moliyachi</label>${s.financier ? `<input class="input" id="ed-fin" value="${esc(s.financier)}" disabled>` : `<div class="ssel" id="ed-fin"></div>`}</div>
       <div class="field"><label for="ed-state">Holati</label><output class="input stu-state${{ Aktiv: " good", Arxiv: " warn" }[state] ?? ""}" id="ed-state">${state || "Edu tizimda belgilanmagan"}</output></div>
-      ${s.managerId ? "" : `<button class="btn" type="submit">Menejerni saqlash</button>`}</form><div class="err" id="ed-merr" role="alert"></div>`;
+      ${s.financier ? "" : `<button class="btn" type="submit">Moliyachini saqlash</button>`}</form><div class="err" id="ed-merr" role="alert"></div>`;
   const form = $("ed-form");
   const shown = () => Object.keys(WHO).filter((k) => phones[k] !== "" || names[k]);
   const drawPhones = (focus) => {
@@ -157,21 +156,21 @@ function editTab(p, message = "") {
     if (r.body.warning) $("ed-err").textContent = r.body.warning;
     else $("ed-ok").textContent = "Saqlandi ✓";
   };
-  let managerId = "";
-  if (!s.managerId) picker($("ed-mgr"), { label: "Biriktirilgan menejer", all: "Menejerni qidiring", none: "Biriktirilmagan", items: team(db), value: "", onPick: (v) => { managerId = v; } });
-  $("ed-manager").onsubmit = async (e) => {
+  let financier = "";
+  if (!s.financier) picker($("ed-fin"), { label: "Biriktirilgan moliyachi", all: "Moliyachini tanlang", none: "Biriktirilmagan", items: financiers(db), value: "", onPick: (v) => { financier = v; } });
+  $("ed-financier").onsubmit = async (e) => {
     e.preventDefault();
-    if (s.managerId) return; // biriktirilgan menejer o'zgarmaydi
+    if (s.financier) return; // biriktirilgan moliyachi o'zgarmaydi
     $("ed-merr").textContent = "";
-    if (!managerId) return void ($("ed-merr").textContent = "Menejerni tanlang.");
-    const r = await busy(e.target.querySelector("button"), () => api(p.app, "/api/students/manager", { ids: [p.id], managerId }));
+    if (!financier) return void ($("ed-merr").textContent = "Moliyachini tanlang.");
+    const r = await busy(e.target.querySelector("button"), () => api(p.app, "/api/students/financier", { ids: [p.id], financier }));
     if (!r) return;
     const error = r.ok ? r.body.failed[0] && `Biriktirilmadi: ${r.body.failed[0].error}.` : r.body.error;
-    if (!error) setCard(p, { ...card, student: { ...s, managerId }, managerName: db.managers[managerId] });
+    if (!error) setCard(p, { ...card, student: { ...s, financier } });
     if (!open(p) || p.tab !== "" || !e.target.isConnected) return;
     if (error) return void ($("ed-merr").textContent = error);
     draw(p);
-    $("ed-ok").textContent = "Menejer saqlandi ✓";
+    $("ed-ok").textContent = "Moliyachi saqlandi ✓";
   };
 }
 
