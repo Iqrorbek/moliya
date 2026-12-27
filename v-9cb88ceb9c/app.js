@@ -1,4 +1,3 @@
-import "./glass.js";
 import { ask, outdated } from "./net.js";
 import { createChat } from "./chat.js";
 import { groupPage, groupsPage, resetGroups } from "./groups.js";
