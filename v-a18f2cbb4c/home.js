@@ -1,7 +1,7 @@
 /** Bosh sahifa: salomlashish, to'rtta karta, qarz o'zgarishi, berilgan kitoblar va kitob xaridlari. */
 import { call } from "./compose.js";
 import { $, dmy, esc, MONTHS, nextDay, num, som } from "./format.js";
-import { dueOn, owingOn } from "./students.js";
+import { owingOn } from "./students.js";
 import { greeting, icon } from "./ui.js";
 
 let form = null; // yozilayotgan xarid: { subject, bookId, qty, day }
@@ -21,10 +21,10 @@ const bookPicker = (r) => {
 export async function homePage(app, user) {
   const { db } = app, { hi, text } = greeting();
   const tomorrow = nextDay(db.date);
-  const due = (day) => dueOn(db, day).length, owe = (day) => `Shundan qarzdor: <b>${num(owingOn(db, day).length)}</b>`;
+  const due = (day) => owingOn(db, day).length, owe = (day) => `Jami qarz: <span class="mini-pill">${som(owingOn(db, day).reduce((n, s) => n + s.debt, 0))}</span>`;
   const { active } = db.summary;
   const kpi = (color, ic, label, value, foot, attrs = "") => `<${attrs ? "a" : "div"} ${attrs} class="card kpi kpi-${color}"><div class="lb"><span class="kpi-ic">${icon(ic)}</span>${label}</div><div class="vl">${value}</div><div class="ft">${foot}</div></${attrs ? "a" : "div"}>`;
-  $("view").innerHTML = `<div class="hello card"><div><h1>${hi}, ${esc(user.firstName)}! <img class="wave" src="v-ba212f6525/wave.svg" alt=""></h1><p class="hello-msg">${esc(text)}</p><span class="chip">${icon("calendar", 16)}Bugun: ${dmy(db.date)} · ${user.admin ? "Admin" : "Menejer"}</span></div></div>
+  $("view").innerHTML = `<div class="hello card"><div><h1>${hi}, ${esc(user.firstName)}! <img class="wave" src="v-a18f2cbb4c/wave.svg" alt=""></h1><p class="hello-msg">${esc(text)}</p><span class="chip">${icon("calendar", 16)}Bugun: ${dmy(db.date)} · ${user.admin ? "Admin" : "Menejer"}</span></div></div>
     <div class="grid g4 mt">
       ${kpi("amber", "calendar", "Bugun to'lov qiladiganlar", num(due(db.date)), owe(db.date), 'href="#/faol" id="hm-due"')}
       ${kpi("red", "alert", "Umumiy qarzdorlar", num(active.count), `Jami qarz: <span class="mini-pill">${som(active.sum)}</span>`, 'href="#/faol" id="hm-all"')}
