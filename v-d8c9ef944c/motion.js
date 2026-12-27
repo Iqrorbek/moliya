@@ -17,7 +17,7 @@ export function jump(y) {
 }
 /** Elementgacha suzib boradi. `nearest`: ko'rinib turgan bo'lsa, qimirlamaydi. */
 export function glide(el, nearest = false) {
-  const box = el.getBoundingClientRect(), bar = document.querySelector(".topbar")?.offsetHeight ?? 0;
+  const box = el.getBoundingClientRect(), bar = document.querySelector(".topbar")?.offsetHeight || 56; // keng ekranda: suzib turgan orqaga/oldinga tugmasi
   if (nearest && box.top >= bar && box.bottom <= innerHeight) return;
   if (!lenis || calm.matches) return el.scrollIntoView({ block: nearest ? "nearest" : "start" });
   lenis.resize();
