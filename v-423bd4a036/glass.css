@@ -4,22 +4,26 @@
   --muted: #475569;
   --glass: rgba(255, 255, 255, .56);
   --rim: rgba(255, 255, 255, .85);
-  --shine: inset 0 1.5px 1px #fff, inset 1.5px 0 1px rgba(255, 255, 255, .75), inset 0 -1px 1px rgba(255, 255, 255, .55), inset 0 -14px 24px -18px rgba(255, 138, 76, .28);
+  --shine: inset 0 1.5px 1px #fff, inset 1.5px 0 1px rgba(255, 255, 255, .75), inset 0 -1px 1px rgba(255, 255, 255, .55);
   --lift: 0 1px 2px rgba(15, 23, 42, .05), 0 18px 40px -22px rgba(15, 23, 42, .3);
 }
 
 /* ---------- shisha ortidagi fon: bir xil, sokin ---------- */
-.aura { position: fixed; inset: 0 0 -30vh; z-index: -1; pointer-events: none; background: var(--bg); }
+.aura { position: fixed; inset: 0 0 -30vh; z-index: -1; pointer-events: none; background: #e5e9ef; }
 .main, .auth { background: none; }
 
 /* ---------- panellar ---------- */
-.card, .chess-pod { background: radial-gradient(360px circle at var(--mx, -500px) var(--my, -500px), rgba(255, 255, 255, .85), rgba(255, 196, 168, .16) 55%, transparent 75%), linear-gradient(145deg, rgba(255, 255, 255, .74), rgba(255, 255, 255, .46)); border: 1px solid var(--rim); border-radius: 24px; box-shadow: var(--shine), var(--lift); }
-.kpi { background: radial-gradient(260px circle at var(--mx, -400px) var(--my, -400px), rgba(255, 255, 255, .95), transparent 72%), linear-gradient(150deg, color-mix(in srgb, var(--k-soft) 82%, transparent), rgba(255, 255, 255, .5) 78%); }
+.card, .chess-pod { background: linear-gradient(145deg, rgba(255, 255, 255, .74), rgba(255, 255, 255, .46)); border: 1px solid var(--rim); border-radius: 24px; box-shadow: var(--shine), var(--lift); }
+/* Hamma karta bir xil rangda: rang faqat ma'nosi bor joyda (qarz, holat, tanlangan) qoladi. */
+.kpi { --k: #475569; --k-soft: #eef1f5; background: linear-gradient(145deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .6)); }
+.chess-pod::before, .chess-pod::after { display: none; }
+.schip, .schip.bad, .schip.hot, .schip.warn { background: #f1f5f9; color: #475569; }
+.schip.bad b { color: #b91c1c; }
 .kpi::before { height: 0; }
 .kpi-ic { background: linear-gradient(145deg, rgba(255, 255, 255, .9), var(--k-soft)); box-shadow: inset 0 1.5px 1px #fff, inset 0 -3px 6px -2px color-mix(in srgb, var(--k) 40%, transparent), 0 6px 14px -6px color-mix(in srgb, var(--k) 60%, transparent); }
-.kpi-btn.sel { border-color: var(--k); box-shadow: 0 0 0 3px var(--k-soft), var(--shine); }
+.kpi-btn.sel { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(234, 88, 12, .15), var(--shine); }
 .rep-card.sel { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(234, 88, 12, .15), var(--shine); }
-.card.fs-panel { background: #f8fafc; border-radius: 0; box-shadow: none; }
+.card.fs-panel { background: #e5e9ef; border-radius: 0; box-shadow: none; }
 .tbl-wrap { background: rgba(255, 255, 255, .8); border-color: var(--rim); border-radius: 18px; box-shadow: var(--shine), var(--lift); }
 .panel .tbl-wrap { border-radius: 16px; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(15, 23, 42, .04); }
 .tx-wrap, .panel .tx-wrap { background: none; box-shadow: none; border-radius: 0; }
@@ -91,3 +95,38 @@
 }
 @media print { .aura { display: none; } }
 .lens-map { position: absolute; }
+
+/* ---------- sokin ranglar ----------
+   To'q sariq faqat logotip, menyu va asosiy tugmalarda. Qolgan hamma bezak kulrang.
+   Ma'nosi bor ranglar (telefon holati, qarz, Aktiv/Arxiv) ataylab qoldirilgan. */
+:root { --accent: #475569; --accent-dark: #334155; --accent-soft: #eef1f5; }
+.side, .topbar, .brand, .btn.pri, .btn.grad { --accent: #e8541c; --accent-dark: #c9430f; }
+.wel { background: #e5e9ef; }
+.auth .card { border-top: 1px solid var(--rim); }
+.stu-avatar { background: linear-gradient(145deg, #64748b, #475569); box-shadow: var(--lift); }
+.stu-tabs button.on { color: var(--text); border-bottom-color: var(--text); }
+.tcount, .new-tag, .chip { background: #eef1f5; color: #475569; }
+.pager2 button.on { background: #475569; }
+.dd .ssel-opt.sel, .ssel-opt.sel { color: var(--text); font-weight: 600; }
+.ssel-opt.on { background: #eef1f5; }
+.range-res, .pur-form, .ach-box.acc { background: rgba(255, 255, 255, .6); border-color: var(--line-o); color: var(--text); }
+.buy-books { border-top-color: var(--line-o); }
+.got-wait { background: #eef1f5; color: #475569; }
+.grp-warn { color: #475569; }
+.got-wait b { color: var(--text); }
+.kpi-btn.sel, .rep-card.sel { border-color: #475569; box-shadow: 0 0 0 3px rgba(71, 85, 105, .16), var(--shine); }
+.input:focus, .toolbar .input:focus, .chat .input:focus { border-color: #94a3b8; box-shadow: 0 0 0 4px #e2e8f0; }
+.fs-btn:hover { border-color: var(--line-o); }
+.bar .col, .chart .bar .col, .dcol, .dbar.sel .dcol { background: linear-gradient(180deg, #94a3b8, #64748b); }
+.dbar.sel .dcol { background: linear-gradient(180deg, #64748b, #334155); }
+.bar .col.nodata, .dcol.zero, .dbar.sel .dcol.zero { background: #dde2e9; }
+.dbar:hover:not(:disabled), .dbar.sel { background: rgba(71, 85, 105, .09); }
+.exp-bar > div { background: linear-gradient(90deg, #94a3b8, #64748b); }
+.cp-col.p1 .cp-bar { background: linear-gradient(180deg, #64748b, #475569); box-shadow: 0 -6px 24px rgba(15, 23, 42, .16); }
+.cp-col.p2 .cp-bar { background: linear-gradient(180deg, #94a3b8, #7c8ba1); }
+.cp-col.p3 .cp-bar { background: linear-gradient(180deg, #cbd5e1, #b4c0cf); color: #334155; }
+.rank.r1, .rank.r2, .rank.r3 { background: #e2e8f0; color: var(--text); }
+table.daily td.lead-cell { background: #eef1f5; color: var(--text); }
+table.daily tr.seld td { background: #e2e8f0; }
+.scroll-line { background: #64748b; }
+.k-book { background: #eef1f5; color: #475569; }
