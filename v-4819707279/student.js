@@ -47,6 +47,7 @@ export async function studentPage(app, id, tab) {
   if (r.body.contacted) app.db.contactedSet.add(id);
   draw(p);
   loadComments(p);
+  loadDebts(p);
 }
 const open = (p) => page === p && location.hash.startsWith(`#/oquvchi/${encodeURIComponent(p.id)}`);
 
@@ -64,7 +65,7 @@ function draw(p) {
   $("view").innerHTML = `<div class="card stu-head"><div class="stu-top"><div class="stu-avatar" aria-hidden="true">${esc(initials)}</div>
       <div class="stu-id"><h1>${esc(s.name)}</h1><div>${tel(s.phone)}${telegram(s.phone, s.name)}</div></div>
       ${coverage(card, p.db.date)}
-      <div class="stu-chips" id="st-chips"></div></div>
+      <div class="stu-money"><div class="stu-chips" id="st-chips"></div><div id="st-debts"></div></div></div>
     <div class="stu-tabs">${TABS.filter(([k]) => k !== "guruhlar" || !s.archived).map(([k, t]) => `<button type="button" data-tab="${k}"${k === p.tab ? ' class="on" aria-current="page"' : ""}>${t}${k === "izohlar" ? ` <span class="tcount" id="st-count"></span>` : ""}</button>`).join("")}</div></div>
     <section class="card panel mt" id="st-body"></section>`;
   $("view").querySelector(".stu-tabs").onclick = (e) => {
@@ -73,6 +74,7 @@ function draw(p) {
     if (b) location.replace(`#/oquvchi/${encodeURIComponent(p.id)}${b.dataset.tab ? `/${b.dataset.tab}` : ""}`);
   };
   drawChips(p);
+  drawDebts(p);
   count(p);
   ({ "": editTab, izohlar: commentsTab, tranzaksiyalar: txTab, guruhlar: groupsTab })[p.tab](p);
 }
@@ -88,6 +90,19 @@ function drawChips(p) {
   // Edu tizimdagi hisob: oy oxirigacha qolgan darslar narxidan balans ayiriladi. Edu narx bermasa (arxivda), faqat qarz.
   const must = left ? Math.max(0, left.price - (s.credit - s.debt)) : s.debt;
   $("st-chips").innerHTML = `${left ? `<span class="schip">Qolgan darslar soni: <b>${num(left.lessons)}</b></span>` : ""}<span class="schip${s.debt ? " bad" : ""}">To'lanish kerak: <b>${som(must)}</b></span><span class="schip">Balans: <b>${balanceHtml(s)}</b></span>`;
+}
+/** O'tgan oylardan qolgan qarz, edu tizimdagidek: har bir qarzi bor oy alohida kartochkada. */
+async function loadDebts(p) {
+  const r = await api(p.app, `/api/student/${encodeURIComponent(p.id)}/debts`);
+  if (!r) return;
+  p.debts = r.ok ? r.body.debts : null;
+  if (open(p)) drawDebts(p);
+}
+function drawDebts(p) {
+  const el = $("st-debts");
+  if (!el || p.debts === undefined) return;
+  el.innerHTML = p.debts === null ? `<p class="muted" role="status">Oylik qarzlarni edu tizimdan olib bo'lmadi.</p>`
+    : p.debts.length ? `<ul class="mdebts" aria-label="Oylar bo'yicha qarz">${p.debts.map((x) => `<li><span>${dmy(x.month)}</span><b>${num(x.debt)} UZS</b></li>`).join("")}</ul>` : "";
 }
 function count(p) {
   const el = $("st-count");

@@ -1,4 +1,5 @@
 /** Reyting: podium, ballar jadvali va oy bo'yicha kunlik statistika. */
+import { glide } from "./motion.js";
 import { call } from "./compose.js";
 import { $, dateTime, dmy, esc, MONTHS, num, som } from "./format.js";
 import { rank } from "./score.js";
@@ -52,7 +53,7 @@ export function ratingPage(app, head) {
   $("rt-bar").onclick = (e) => { const b = e.target.closest("[data-period]"); if (b) { ui.period = b.dataset.period; ui.day = ""; draw(); } };
   $("rt-day").onchange = (e) => { ui.day = e.target.value > date ? "" : e.target.value; draw(); };
   draw();
-  daily(app, (day) => { ui.day = ui.day === day ? "" : day; draw(); $("view").scrollIntoView({ block: "start", behavior: "smooth" }); });
+  daily(app, (day) => { ui.day = ui.day === day ? "" : day; draw(); glide($("view")); });
 }
 
 /** Reytingdagi son bosilganda chiqadigan o'quvchilar: nomi, yozuvlarni tanlash, ustunlar. */
@@ -95,7 +96,7 @@ function table(app, body, a) {
     el.innerHTML = `<section class="card panel mt"><div class="books-head"><h3 class="ttl">${icon("users")}${esc(rows.find((r) => r.key === key).name)}: ${name}</h3><button class="btn sm" type="button" aria-label="Ro'yxatni yopish">✕</button></div>
       <div class="tbl-wrap"><table><thead><tr>${["№", "O'quvchi", ...cols.map(([h]) => h)].map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${list.map((e, n) => `<tr><td class="muted">${n + 1}</td><td><a href="#/oquvchi/${encodeURIComponent(e.student_id)}">${esc(e.student || "O'quvchi")}</a></td>${cols.map(([, f]) => `<td>${f(e)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
     el.querySelector("button").onclick = () => showList(kind, key);
-    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    glide(el, true);
   };
   box.onclick = (e) => {
     const c = e.target.closest("[data-show]");

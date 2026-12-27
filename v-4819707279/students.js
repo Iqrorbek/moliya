@@ -1,3 +1,4 @@
+import { glide } from "./motion.js";
 import { ask } from "./net.js";
 /** O'quvchilar, Aktiv qarzdorlar va Arxiv qarzdorlar: bitta jadval, uch xil ro'yxat. */
 import { $, balanceHtml, dateOf, dmy, esc, matches, MONTHS, num, som, tel } from "./format.js";
@@ -188,7 +189,7 @@ function mount(app, key, box, source, onDraw = () => {}) {
     if (!b || b.disabled) return;
     f.page = Number(b.dataset.page);
     draw();
-    box.scrollIntoView({ block: "start" });
+    glide(box);
   };
   body.onchange = (e) => {
     if ("all" in e.target.dataset) for (const x of picks()) x.checked = e.target.checked;
@@ -292,7 +293,7 @@ export function archivePage(app, head, waiting) {
     f.period = period;
     if (period !== "range") $("ar-from").value = $("ar-to").value = f.from = f.to = "";
     list.redraw();
-    if (scroll) $("ar-panel").scrollIntoView({ block: "start", behavior: "smooth" });
+    if (scroll) glide($("ar-panel"));
   };
   $("view").querySelector(".g4").onclick = (e) => {
     const b = e.target.closest("[data-period]");
