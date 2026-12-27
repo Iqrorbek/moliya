@@ -6,7 +6,7 @@ import { loadActivity, monthEnd, monthNav, PERIODS, periodStart, shiftMonth } fr
 import { collected } from "./students.js";
 import { icon, picker, telegram } from "./ui.js";
 
-const blank = () => ({ who: "", period: "day", card: "", debtMonth: "", bookMonth: "", bookDay: "", open: new Set() });
+const blank = () => ({ who: "", period: "day", day: "", card: "", debtMonth: "", bookMonth: "", bookDay: "", open: new Set() });
 let ui = blank();
 export const resetReports = () => { ui = blank(); };
 const KIND = { contact: `<span class="kbadge k-contact">Izoh</span>`, payment: `<span class="kbadge k-payment">To'lov</span>`, book: `<span class="kbadge k-book">Kitob</span>` };
@@ -18,15 +18,17 @@ export function reportsPage(app, head) {
   const { date } = app.db;
   ui.debtMonth ||= date.slice(0, 7);
   ui.bookMonth ||= date.slice(0, 7);
-  $("view").innerHTML = `${head("Hisobotlar")}<div class="toolbar" id="rp-bar"><div class="ssel" id="rp-who"></div><div class="seg" role="group" aria-label="Davr">${PERIODS.map(([k, t]) => `<button type="button" data-period="${k}">${t}</button>`).join("")}</div></div>
+  $("view").innerHTML = `${head("Hisobotlar")}<div class="toolbar" id="rp-bar"><div class="ssel" id="rp-who"></div><div class="seg" role="group" aria-label="Davr">${PERIODS.map(([k, t]) => `<button type="button" data-period="${k}">${t}</button>`).join("")}</div><input class="input day-pick" type="date" id="rp-day" max="${date}" aria-label="Kunni tanlash"></div>
     <div id="rp-work"><div class="card panel"><div class="empty" role="status">Yuklanmoqda…</div></div></div>
     <section class="card panel mt" id="rp-debt"></section><section class="card panel mt" id="rp-got"></section><section class="card panel mt" id="rp-books"></section><section class="card panel mt" id="rp-given"></section>`;
   let data = null, turn = 0;
   const show = () => work(app, $("rp-work"), data);
   const load = async () => {
-    for (const b of $("rp-bar").querySelectorAll("[data-period]")) { const on = b.dataset.period === ui.period; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+    for (const b of $("rp-bar").querySelectorAll("[data-period]")) { const on = !ui.day && b.dataset.period === ui.period; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+    $("rp-day").value = ui.day;
+    $("rp-day").classList.toggle("on", !!ui.day);
     const body = $("rp-work"), id = ++turn;
-    const a = await loadActivity(app, body, periodStart(ui.period, date), date);
+    const a = await loadActivity(app, body, ui.day || periodStart(ui.period, date), ui.day || date);
     if (!a || id !== turn || !body.isConnected) return;
     data = a;
     const sorted = [...a.staff].sort((x, y) => x.admin - y.admin || x.name.localeCompare(y.name));
@@ -36,7 +38,8 @@ export function reportsPage(app, head) {
   };
   const who = (items) => picker($("rp-who"), { label: "Xodim", all: "Hammasi", items, value: ui.who, onPick: (v) => { ui.who = v; if (data) show(); } });
   who([]);
-  $("rp-bar").onclick = (e) => { const b = e.target.closest("[data-period]"); if (b) { ui.period = b.dataset.period; load(); } };
+  $("rp-bar").onclick = (e) => { const b = e.target.closest("[data-period]"); if (b) { ui.period = b.dataset.period; ui.day = ""; load(); } };
+  $("rp-day").onchange = (e) => { ui.day = e.target.value > date ? "" : e.target.value; load(); };
   load();
   debtDays(app);
   collected(app, $("rp-got"), () => {});
