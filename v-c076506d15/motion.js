@@ -17,7 +17,7 @@ export function jump(y) {
 }
 /** Elementgacha suzib boradi. `nearest`: ko'rinib turgan bo'lsa, qimirlamaydi. */
 export function glide(el, nearest = false) {
-  const box = el.getBoundingClientRect(), bar = document.querySelector(".topbar")?.offsetHeight || 56; // keng ekranda: suzib turgan orqaga/oldinga tugmasi
+  const box = el.getBoundingClientRect(), bar = document.querySelector(".topbar")?.offsetHeight ?? 0;
   if (nearest && box.top >= bar && box.bottom <= innerHeight) return;
   if (!lenis || calm.matches) return el.scrollIntoView({ block: nearest ? "nearest" : "start" });
   lenis.resize();
@@ -50,24 +50,46 @@ const hold = () => {
     if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("wait"); seen.observe(el); }
   }
 };
-let entering = false, quiet, end;
-const finish = () => { clearTimeout(quiet); clearTimeout(end); entering = false; view.classList.remove("enter"); };
-/** Boshqa sahifaga o'tilganda chaqiriladi. Fonda yangilanish va qidiruvda chaqirilmaydi: ish paytida hech narsa miltillamaydi. */
+let entering = false, end;
+const FADE = { duration: 260, easing: "ease-out" };
+/** Boshqa sahifaga o'tilganda chaqiriladi: sahifa bir butun holda yumshoq almashadi. Fonda yangilanish va qidiruvda chaqirilmaydi. */
 export function enter() {
-  finish();
+  clearTimeout(end);
+  entering = false;
   if (calm.matches) return;
   entering = true;
-  void view.offsetWidth; // harakat boshidan boshlansin
-  view.classList.add("enter");
+  for (const x of view.getAnimations()) x.cancel(); // tez-tez bosilganda harakatlar ustma-ust tushmasin
+  view.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], FADE);
   hold();
-  quiet = setTimeout(finish, 1100);
-  end = setTimeout(finish, 9000); // edu sekin javob bersa ham cheksiz kutmaydi
+  end = setTimeout(() => { entering = false; }, 9000); // edu sekin javob bersa ham cheksiz kutmaydi
 }
-// Ma'lumoti keyin keladigan sahifalar: kelganda ham shu harakat bilan chiqadi.
-new MutationObserver(() => {
+const WAITING = '.empty[role="status"], [aria-busy="true"]';
+const waited = (n) => n.nodeType === 1 && (n.matches(WAITING) || n.querySelector(WAITING));
+// Ma'lumoti keyin keladigan sahifalar: "yuklanmoqda" yozuvi o'rniga kelgan narsa ham yumshoq chiqadi.
+new MutationObserver((records) => {
   measure();
   if (!entering) return;
   hold();
-  clearTimeout(quiet);
-  quiet = setTimeout(finish, view.querySelector('.empty[role="status"], [aria-busy="true"]') ? 8000 : 1100);
+  for (const r of records) {
+    if (![...r.removedNodes].some(waited)) continue;
+    for (const n of r.addedNodes) if (n.nodeType === 1 && !waited(n)) n.animate([{ opacity: 0 }, { opacity: 1 }], FADE);
+  }
 }).observe(view, { childList: true, subtree: true });
+
+/* ---------- menyudagi belgi ---------- */
+const nav = document.getElementById("nav");
+let placed = false;
+/** To'q sariq belgini tanlangan bo'limga suradi. */
+export function slidePill(still = false) {
+  const pill = nav.querySelector(".nav-pill"), on = nav.querySelector("a.on");
+  if (!pill) return;
+  pill.classList.toggle("off", !on);
+  if (!on || !on.offsetHeight) { placed = false; return; } // menyu hali ko'rinmayapti
+  const now = still || !placed || calm.matches;
+  if (now) pill.style.transition = "none";
+  pill.style.height = `${on.offsetHeight}px`;
+  pill.style.transform = `translateY(${on.offsetTop}px)`;
+  if (now) { void pill.offsetWidth; pill.style.transition = ""; }
+  placed = true;
+}
+new ResizeObserver(() => slidePill(true)).observe(nav); // menyu yig'ilganda yoki ochilganda

@@ -87,7 +87,7 @@ function fullScreen({ hi, name, text, label, onGo, back }) {
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
   el.setAttribute("aria-label", hi);
-  el.innerHTML = `<div class="wel-in"><img class="wel-hand" src="v-e0b9b708d3/wave.svg" alt=""><h1></h1><p></p><div class="wel-acts"><button class="btn grad wel-go" type="button">${label}</button>${back ? `<button class="btn wel-back" type="button">Qaytish</button>` : ""}</div><div class="err" role="alert"></div></div>`;
+  el.innerHTML = `<div class="wel-in"><img class="wel-hand" src="v-c076506d15/wave.svg" alt=""><h1></h1><p></p><div class="wel-acts"><button class="btn grad wel-go" type="button">${label}</button>${back ? `<button class="btn wel-back" type="button">Qaytish</button>` : ""}</div><div class="err" role="alert"></div></div>`;
   const b = document.createElement("span");
   b.textContent = `${name}!`;
   el.querySelector("h1").append(`${hi},`, document.createElement("br"), b);
