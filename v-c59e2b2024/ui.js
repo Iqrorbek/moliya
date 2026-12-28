@@ -23,27 +23,16 @@ const P = {
   trend: 'M3 17l6-6 4 4 8-8M14 7h7v7',
   trendDown: 'M3 7l6 6 4-4 8 8M14 17h7v-7',
   info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',
-  telegram: 'M21.5 3.5 2.5 10.8l6.3 2.4 2.4 6.8 3.4-4.4 4.9 3.6zM8.8 13.2l12.7-9.7',
   logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
 };
 export const icon = (name, size = 20) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[name]}"/></svg>`;
 const full = (phone) => { const n = String(phone ?? "").replace(/\D/g, ""); return n.length === 9 ? `998${n}` : n; };
 /** Shu raqamning Telegram'dagi suhbatini darrov ochadi. Raqamda Telegram bor-yo'qligini faqat Telegram'ning o'zi biladi. */
-export function telegram(phone, name, label = "") {
+export function telegram(phone, name) {
   const n = full(phone);
   if (n.length < 11 || n.length > 15) return "";
-  return `<a class="tg" href="tg://resolve?phone=${n}" title="+${n}: Telegramda ochish" aria-label="${esc(name)}${label ? `, ${esc(label.toLowerCase())}` : ""}: Telegramda ochish">${icon("telegram", 18)}${label && `<span>${esc(label)}</span>`}</a>`;
-}
-/** Ota-onasining raqamlari. O'quvchining o'z raqami bilan bir xili takrorlanmaydi. */
-export function parents(s) {
-  const seen = new Set([full(s.phone)]);
-  return (s.phones ?? []).filter(({ phone }) => { const n = full(phone); return n && !seen.has(n) && seen.add(n); });
-}
-/** Ro'yxatda: o'quvchining o'zi va ota-onasi uchun Telegram havolalari. */
-export function telegrams(s) {
-  const more = parents(s).map((p) => telegram(p.phone, s.name, p.who)).join("");
-  return telegram(s.phone, s.name) + (more && `<div class="tg-more">${more}</div>`);
+  return `<a class="tg" href="tg://resolve?phone=${n}" title="+${n}: Telegramda ochish" aria-label="${esc(name)}: Telegramda ochish"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.3 2.6 10.8c-1 .4-1 1.7 0 2l4.7 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.6 4.7 3.5c.8.6 1.9.1 2.1-.8L23.3 4.6c.2-1-.6-1.7-1.4-1.3zM9.6 14.9l-.4 3-1.3-4.2 9.9-6.4z"/></svg></i><b>Telegram</b><svg class="go" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>`;
 }
 // Telegram ochilsa, sahifa fokusni yo'qotadi. Yo'qotmasa, dastur o'rnatilmagan yoki brauzer uni ocholmagan.
 let tgNote = null, tgWait = 0;
@@ -120,7 +109,7 @@ function fullScreen({ hi, name, text, label, onGo, back }) {
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
   el.setAttribute("aria-label", hi);
-  el.innerHTML = `<div class="wel-in"><img class="wel-hand" src="v-db9f26fc55/wave.svg" alt=""><h1></h1><p></p><div class="wel-acts"><button class="btn grad wel-go" type="button">${label}</button>${back ? `<button class="btn wel-back" type="button">Qaytish</button>` : ""}</div><div class="err" role="alert"></div></div>`;
+  el.innerHTML = `<div class="wel-in"><img class="wel-hand" src="v-c59e2b2024/wave.svg" alt=""><h1></h1><p></p><div class="wel-acts"><button class="btn grad wel-go" type="button">${label}</button>${back ? `<button class="btn wel-back" type="button">Qaytish</button>` : ""}</div><div class="err" role="alert"></div></div>`;
   const b = document.createElement("span");
   b.textContent = `${name}!`;
   el.querySelector("h1").append(`${hi},`, document.createElement("br"), b);
