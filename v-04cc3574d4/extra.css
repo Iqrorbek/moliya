@@ -155,26 +155,21 @@ tr.click { cursor: pointer; }
 @media (max-width: 560px) { .stu-cover { flex-basis: 100%; } }
 .cov-month::first-letter { text-transform: uppercase; }
 .cov-month { display: inline-block; }
-.tg, .stu-id a.tg { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; margin-left: 10px; padding: 3px 9px 3px 4px; border-radius: 999px; background: var(--accent-soft); color: #1e293b; font-size: 13px; line-height: 1; text-decoration: none; white-space: nowrap; box-shadow: 0 4px 10px -5px rgba(232, 84, 28, .4); transition: background .2s, box-shadow .2s; }
-.tg i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; }
+.tg, .stu-id a.tg { --aloqa: #243f8f; --tugma: #1479b3; display: inline-flex; align-items: center; gap: 8px; height: 34px; vertical-align: middle; margin-left: 8px; padding: 0 14px 0 12px; border-radius: 999px; background: var(--tugma); color: #fff; font-size: 14px; line-height: 1; text-decoration: none; white-space: nowrap; transition: background .2s; }
+.tg i { display: grid; place-items: center; }
+.tg svg { width: 16px; height: 16px; }
 .tg b { font-weight: 600; }
-.tg .go { color: var(--accent); opacity: .55; margin-left: -2px; transition: transform .2s; }
-.tg:hover { background: #ffe4d6; box-shadow: 0 6px 14px -6px rgba(232, 84, 28, .55); }
-.tg:hover .go { transform: translateX(2px); }
+.tg:hover, .stu-id a.tg:hover { background: var(--aloqa); color: #fff; }
 /* Raqam katagi raqamning uzunligicha, tugma uning yonida */
 .field:has(> .tg) { white-space: nowrap; }
 @media (min-width: 901px) { .sgrid .field:has(> .tg) { grid-column: span 2; } }
 .field:has(> .tg) .input { width: auto; field-sizing: content; min-width: 146px; max-width: calc(100% - 200px); vertical-align: middle; }
-.field > .tg { margin-left: 8px; }
-@media (max-width: 480px) { .field:has(> .tg) { white-space: normal; } .field:has(> .tg) .input { max-width: calc(100% - 80px); } .field > .call + .tg { margin: 8px 0 0; } }
+@media (max-width: 480px) { .field:has(> .tg) { white-space: normal; } .field:has(> .tg) .input { max-width: calc(100% - 88px); } .field > .call + .tg { margin: 8px 0 0; } }
 /* Qo'ng'iroq belgisi */
-.call, .stu-id a.call { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 8px; border-radius: 50%; background: var(--accent); color: #fff; vertical-align: middle; box-shadow: 0 4px 10px -5px rgba(232, 84, 28, .6); transition: background .2s, transform .2s; }
-.call:hover { background: var(--accent-dark); transform: scale(1.08); }
-/* Ro'yxatda qatordagi boshqa belgilar kabi sokin */
-td a.call { width: 32px; height: 32px; margin-left: 4px; background: none; color: #64748b; box-shadow: none; }
-td a.call svg { width: 18px; height: 18px; }
-td a.call:hover { background: var(--accent-soft); color: var(--accent); }
-.call + .tg, .stu-id .call + a.tg { margin-left: 8px; }
+.call, .stu-id a.call { --aloqa: #243f8f; --aloqa-och: #dfe6f7; display: inline-grid; place-items: center; width: 34px; height: 34px; margin-left: 8px; border-radius: 50%; background: var(--aloqa-och); color: var(--aloqa); vertical-align: middle; transition: background .2s, color .2s; }
+.call svg { width: 17px; height: 17px; }
+.stu-id a.call:not(.sms) { margin-left: 12px; }
+.call:hover, .stu-id a.call:hover { background: var(--aloqa); color: #fff; }
 .stu-money { flex: 0 1 auto; min-width: 0; align-self: flex-start; }
 .mdebts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
 .mdebts li { min-width: 106px; padding: 12px 14px 18px; border: 1px solid var(--line-o); border-radius: 10px; background: #fff; white-space: nowrap; }
