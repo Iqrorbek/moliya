@@ -4,7 +4,7 @@ import { $, dateTime, dmy, esc, num, som, tel } from "./format.js";
 import { sized, twice } from "./home.js";
 import { loadActivity, monthEnd, monthNav, PERIODS, periodStart, shiftMonth } from "./rating.js";
 import { collected } from "./students.js";
-import { icon, picker } from "./ui.js";
+import { call as dial, icon, picker } from "./ui.js";
 
 const blank = () => ({ who: "", period: "day", day: "", card: "", debtMonth: "", bookMonth: "", bookDay: "", open: new Set() });
 let ui = blank();
@@ -67,7 +67,7 @@ function work(app, body, a) {
     contact: ["Bog'langan o'quvchilar", [...met.values()], [["Oxirgi vaqti", (e) => dateTime(e.at)], ...(all ? [who] : []), st, ["Izohlar soni", (e) => num(e.n)], ["Oxirgi izoh", text[1]]], "Bu davrda oddiy izoh yozilmagan."],
     payment: ["To'lov olib qolindi", pays, [at, ...(all ? [who] : []), st, ["Summa", (e) => `<b class="credit">${som(e.amount)}</b>`], ["To'lov turi", (e) => METHOD[e.method]], ["Holati", mark], text, ["Hisobotdan chiqarish", (e) => (e.mayRemove ? `<button class="btn sm danger" type="button" data-void="payment:${e.id}" aria-label="${esc(e.student)}: to'lovni hisobotdan chiqarish">✕</button>` : "")]], "Bu davrda to'lov yozilmagan."],
     book: ["Kitob berildi", books, [at, ...(all ? [who] : []), st, ["Kitob", (e) => esc(e.book)], ["Fani", (e) => esc(e.subject)], ["Hisobotdan chiqarish", (e) => (e.mayRemove ? `<button class="btn sm danger" type="button" data-void="book:${e.id}" aria-label="${esc(e.student)}: kitobni hisobotdan chiqarish">✕</button>` : "")]], "Bu davrda kitob berilmagan."],
-    debt: ["Hali to'lamaganlar", debtors, [["O'quvchi", (s) => student({ student_id: s.id, student: s.name })], ...(all ? [["Xodim", (s) => esc(db.managers[s.managerId] ?? "Biriktirilmagan")]] : []), ["Telefon raqam", (s) => tel(s.phone)], ["Qarzi", (s) => `<b class="debt">${som(s.debt)}</b>`], ["To'lov sanasi", (s) => dmy(s.payDate)]], "Qarzdor o'quvchi yo'q."],
+    debt: ["Hali to'lamaganlar", debtors, [["O'quvchi", (s) => student({ student_id: s.id, student: s.name })], ...(all ? [["Xodim", (s) => esc(db.managers[s.managerId] ?? "Biriktirilmagan")]] : []), ["Telefon raqam", (s) => tel(s.phone) + dial(s.phone, s.name)], ["Qarzi", (s) => `<b class="debt">${som(s.debt)}</b>`], ["To'lov sanasi", (s) => dmy(s.payDate)]], "Qarzdor o'quvchi yo'q."],
   };
   const card = (k, color, ic, label, value, foot) => `<button type="button" class="card stat rep-card kpi-btn${ui.card === k ? " sel" : ""} kpi-${color}" data-card="${k}" aria-pressed="${ui.card === k}"><div class="lb"><span class="kpi-ic">${icon(ic)}</span>${label}</div><div class="vl">${value}</div><div class="ft">${foot}</div></button>`;
   const [title, rows, cols, empty] = LISTS[ui.card];
