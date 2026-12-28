@@ -1,7 +1,7 @@
 /** Guruhlar ro'yxati (filtrlar bilan) va guruh ichi. */
 import { $, balanceHtml, dateOf, dmy, esc, matches, num, som, tel } from "./format.js";
 import { phoneColor } from "./students.js";
-import { icon, picker } from "./ui.js";
+import { call, icon, picker } from "./ui.js";
 
 const DAYS = ["", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba", "Yakshanba"];
 const SHORT = ["", "Du", "Se", "Chor", "Pay", "Ju", "Sha", "Yak"];
@@ -89,7 +89,7 @@ export function groupPage(app, head, id) {
   const info = [["Kurs", g.course], ["Darajasi", g.level], ["Kun", days(g)], ["Dars vaqti", time(g)], ["O'qituvchi", g.teacher], ["Xona", g.room], ["O'quvchilar soni", num(rows.length)], ["Qarzdorlar", g.debtors ? `${num(g.debtors)} ta, ${som(g.debt)}` : "Yo'q"]];
   $("view").innerHTML = `${head(esc(g.name))}
     <section class="card panel"><h3 class="ttl">${icon("info")}Guruh ma'lumotlari</h3><div class="grp-info">${info.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${v ? esc(v) : `<span class="muted">Belgilanmagan</span>`}</div></div>`).join("")}</div></section>
-    <section class="card panel mt"><h3 class="ttl">${icon("users")}O'quvchilar</h3><div class="tbl-wrap">${!rows.length ? `<div class="empty">Bu guruhda faol o'quvchi yo'q.</div>` : `<table class="edu-tbl"><thead><tr>${["№", "O'quvchini ismi", "Qo'shilgan sanasi", "Telefon raqam", "Balans", "Narxi", "Izoh"].map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(({ s, joinedAt, price }, i) => `<tr data-student="${esc(s.id)}"><td class="muted">${i + 1}</td><td><a href="#/oquvchi/${encodeURIComponent(s.id)}">${esc(s.name)}</a></td><td>${dmy(dateOf(joinedAt))}</td><td>${s.phone ? `<span class="ph ${phoneColor(db, s)}" data-ph="${esc(s.id)}">${tel(s.phone)}</span>` : ""}</td><td>${balanceHtml(s)}</td><td>${price === null ? "" : som(price)}</td><td><span class="cnote" data-note="${esc(s.id)}">${app.noteCell(s)}</span></td></tr>`).join("")}</tbody></table>`}</div></section>`;
+    <section class="card panel mt"><h3 class="ttl">${icon("users")}O'quvchilar</h3><div class="tbl-wrap">${!rows.length ? `<div class="empty">Bu guruhda faol o'quvchi yo'q.</div>` : `<table class="edu-tbl"><thead><tr>${["№", "O'quvchini ismi", "Qo'shilgan sanasi", "Telefon raqam", "Balans", "Narxi", "Izoh"].map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(({ s, joinedAt, price }, i) => `<tr data-student="${esc(s.id)}"><td class="muted">${i + 1}</td><td><a href="#/oquvchi/${encodeURIComponent(s.id)}">${esc(s.name)}</a></td><td>${dmy(dateOf(joinedAt))}</td><td>${s.phone ? `<span class="ph ${phoneColor(db, s)}" data-ph="${esc(s.id)}">${tel(s.phone)}</span>${call(s.phone, s.name)}` : ""}</td><td>${balanceHtml(s)}</td><td>${price === null ? "" : som(price)}</td><td><span class="cnote" data-note="${esc(s.id)}">${app.noteCell(s)}</span></td></tr>`).join("")}</tbody></table>`}</div></section>`;
   $("view").querySelector("tbody")?.addEventListener("click", (e) => {
     const row = e.target.closest("[data-student]");
     if (row && !e.target.closest("a, button") && !String(getSelection())) location.hash = `#/oquvchi/${encodeURIComponent(row.dataset.student)}`;
