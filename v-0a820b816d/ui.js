@@ -32,7 +32,7 @@ const full = (phone) => { const n = String(phone ?? "").replace(/\D/g, ""); retu
 export function telegram(phone, name) {
   const n = full(phone);
   if (n.length < 11 || n.length > 15) return "";
-  return `<a class="tg" href="tg://resolve?phone=${n}" title="+${n}: Telegramda ochish" aria-label="${esc(name)}: Telegramda ochish"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.3 2.6 10.8c-1 .4-1 1.7 0 2l4.7 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.6 4.7 3.5c.8.6 1.9.1 2.1-.8L23.3 4.6c.2-1-.6-1.7-1.4-1.3zM9.6 14.9l-.4 3-1.3-4.2 9.9-6.4z"/></svg></i><b>Telegram</b><svg class="go" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>`;
+  return `<a class="tg" href="tg://resolve?phone=${n}" title="+${n}: Telegramda ochish" aria-label="${esc(name)}: Telegramda ochish"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.3 2.6 10.8c-1 .4-1 1.7 0 2l4.7 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.6 4.7 3.5c.8.6 1.9.1 2.1-.8L23.3 4.6c.2-1-.6-1.7-1.4-1.3zM9.6 14.9l-.4 3-1.3-4.2 9.9-6.4z"/></svg></i><b>Telegram</b></a>`;
 }
 /** Qo'ng'iroq belgisi. Telefonda darrov teradi, kompyuterda ulangan telefonga uzatadi (Windows'ning Phone Link dasturi). */
 export function call(phone, name) {
@@ -40,10 +40,16 @@ export function call(phone, name) {
   if (n.length < 9 || n.length > 15) return "";
   return `<a class="call" href="tel:+${n}" title="+${n}: qo'ng'iroq qilish" aria-label="${esc(name)}: qo'ng'iroq qilish">${icon("phone", 14)}</a>`;
 }
-// Telegram yoki qo'ng'iroq dasturi ochilsa, sahifa fokusni yo'qotadi. Yo'qotmasa, dastur o'rnatilmagan yoki brauzer uni ocholmagan.
+/** SMS belgisi: raqam yozilgan bo'sh xabarni ochadi, matnni odam o'zi yozib yuboradi. */
+export function sms(phone, name) {
+  const n = full(phone);
+  if (n.length < 9 || n.length > 15) return "";
+  return `<a class="call sms" href="sms:+${n}" title="+${n}: SMS yozish" aria-label="${esc(name)}: SMS yozish">${icon("msg", 14)}</a>`;
+}
+// Telegram, qo'ng'iroq yoki SMS dasturi ochilsa, sahifa fokusni yo'qotadi. Yo'qotmasa, dastur o'rnatilmagan yoki brauzer uni ocholmagan.
 let appNote = null, appWait = 0;
 document.addEventListener("click", (e) => {
-  const a = e.target.closest?.('a.tg, a[href^="tel:"]');
+  const a = e.target.closest?.('a.tg, a[href^="tel:"], a[href^="sms:"]');
   if (!a) return;
   const dial = !a.matches(".tg");
   if (dial && matchMedia("(pointer: coarse)").matches) return; // telefonda qo'ng'iroq oynasi o'zi chiqadi
@@ -57,7 +63,8 @@ document.addEventListener("click", (e) => {
     const note = appNote = document.createElement("div"), close = () => note.remove();
     note.className = "app-note";
     note.setAttribute("role", "status");
-    note.innerHTML = (dial ? "<span>Qo'ng'iroq ketmadimi? Saytni Chrome'da oching va telefoningiz kompyuterga Phone Link dasturi orqali ulanganini tekshiring.</span>"
+    note.innerHTML = (a.matches(".sms") ? "<span>SMS oynasi ochilmadimi? Saytni Chrome'da oching va telefoningiz kompyuterga Phone Link dasturi orqali ulanganini tekshiring.</span>"
+      : dial ? "<span>Qo'ng'iroq ketmadimi? Saytni Chrome'da oching va telefoningiz kompyuterga Phone Link dasturi orqali ulanganini tekshiring.</span>"
       : `<span>Telegram ochilmadimi? Saytni Chrome'da oching va kompyuterda Telegram o'rnatilganini tekshiring.</span><a href="https://t.me/+${new URL(a.href).searchParams.get("phone")}" target="_blank" rel="noopener noreferrer">Telegram sahifasi</a>`) + `<button type="button" aria-label="Yopish">✕</button>`;
     for (const x of note.querySelectorAll("a, button")) x.onclick = close;
     document.body.append(note);
@@ -117,7 +124,7 @@ function fullScreen({ hi, name, text, label, onGo, back }) {
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
   el.setAttribute("aria-label", hi);
-  el.innerHTML = `<div class="wel-in"><img class="wel-hand" src="v-c87c0bf6dd/wave.svg" alt=""><h1></h1><p></p><div class="wel-acts"><button class="btn grad wel-go" type="button">${label}</button>${back ? `<button class="btn wel-back" type="button">Qaytish</button>` : ""}</div><div class="err" role="alert"></div></div>`;
+  el.innerHTML = `<div class="wel-in"><img class="wel-hand" src="v-0a820b816d/wave.svg" alt=""><h1></h1><p></p><div class="wel-acts"><button class="btn grad wel-go" type="button">${label}</button>${back ? `<button class="btn wel-back" type="button">Qaytish</button>` : ""}</div><div class="err" role="alert"></div></div>`;
   const b = document.createElement("span");
   b.textContent = `${name}!`;
   el.querySelector("h1").append(`${hi},`, document.createElement("br"), b);
