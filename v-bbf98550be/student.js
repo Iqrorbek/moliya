@@ -138,7 +138,7 @@ function editTab(p, message = "") {
   const drawPhones = (focus) => {
     const keys = shown();
     // Ism edu tizimda yozilgan bo'lsagina chiqadi va faqat o'qiladi; raqami yo'q bo'lsa ham ko'rinadi.
-    $("ed-phones").innerHTML = keys.map((k) => `<div class="sgrid">${names[k] ? field(`${k}Name`, `${WHO[k]}ning ismi`, names[k], "text", "disabled") : ""}${field(k, `${WHO[k]}ning raqami`, telText(phones[k]), "tel").replace("</label>", () => `</label>${telegram(card[k], WHO[k])}`)}</div>`).join("");
+    $("ed-phones").innerHTML = keys.map((k) => `<div class="sgrid">${names[k] ? field(`${k}Name`, `${WHO[k]}ning ismi`, names[k], "text", "disabled") : ""}${field(k, `${WHO[k]}ning raqami`, telText(phones[k]), "tel").replace(/<\/div>$/, () => `${telegram(card[k], WHO[k])}</div>`)}</div>`).join("");
     $("ed-add").hidden = keys.length === 2;
     if (focus) $(`ed-${focus}`).focus();
   };
