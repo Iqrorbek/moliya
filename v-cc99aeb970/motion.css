@@ -168,3 +168,5 @@ html { scrollbar-gutter: stable; }
   .here-name, .here-list { transition: opacity .3s, transform .5s var(--expo), visibility .3s; }
 }
 @media print { .to-top { display: none; } }
+/* Tanlangan kun: davr tugmalari o'rniga shu ishlayotgani ko'rinib tursin. */
+.toolbar .day-pick.on, .toolbar .day-pick.on:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); color: var(--accent); }

@@ -28,12 +28,45 @@ const P = {
 };
 export const icon = (name, size = 20) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[name]}"/></svg>`;
-/** Shu raqamning Telegram'dagi suhbatini ochadi. Raqamda Telegram bor-yo'qligini faqat Telegram'ning o'zi biladi. */
-export function telegram(phone, name) {
-  const n = String(phone ?? "").replace(/\D/g, ""), full = n.length === 9 ? `998${n}` : n;
-  if (full.length < 11 || full.length > 15) return "";
-  return `<a class="tg" href="https://t.me/+${full}" target="_blank" rel="noopener noreferrer" title="Telegram orqali yozish" aria-label="${esc(name)}: Telegram orqali yozish">${icon("telegram", 18)}</a>`;
+const full = (phone) => { const n = String(phone ?? "").replace(/\D/g, ""); return n.length === 9 ? `998${n}` : n; };
+/** Shu raqamning Telegram'dagi suhbatini darrov ochadi. Raqamda Telegram bor-yo'qligini faqat Telegram'ning o'zi biladi. */
+export function telegram(phone, name, label = "") {
+  const n = full(phone);
+  if (n.length < 11 || n.length > 15) return "";
+  return `<a class="tg" href="tg://resolve?phone=${n}" title="+${n}: Telegramda ochish" aria-label="${esc(name)}${label ? `, ${esc(label.toLowerCase())}` : ""}: Telegramda ochish">${icon("telegram", 18)}${label && `<span>${esc(label)}</span>`}</a>`;
 }
+/** Ota-onasining raqamlari. O'quvchining o'z raqami bilan bir xili takrorlanmaydi. */
+function parents(s) {
+  const seen = new Set([full(s.phone)]);
+  return (s.phones ?? []).filter(({ phone }) => { const n = full(phone); return n && !seen.has(n) && seen.add(n); });
+}
+/** Ro'yxatda: o'quvchining o'zi va ota-onasi uchun Telegram havolalari. */
+export function telegrams(s) {
+  const more = parents(s).map((p) => telegram(p.phone, s.name, p.who)).join("");
+  return telegram(s.phone, s.name) + (more && `<div class="tg-more">${more}</div>`);
+}
+// Telegram ochilsa, sahifa fokusni yo'qotadi. Yo'qotmasa, dastur o'rnatilmagan yoki brauzer uni ocholmagan.
+let tgNote = null, tgWait = 0;
+document.addEventListener("click", (e) => {
+  const a = e.target.closest?.("a.tg");
+  if (!a) return;
+  tgNote?.remove();
+  clearTimeout(tgWait);
+  const left = () => clearTimeout(tgWait);
+  addEventListener("blur", left, { once: true });
+  tgWait = setTimeout(() => {
+    removeEventListener("blur", left);
+    if (document.hidden || !document.hasFocus()) return;
+    tgNote = document.createElement("div");
+    tgNote.className = "tg-note";
+    tgNote.setAttribute("role", "status");
+    tgNote.innerHTML = `<span>Telegram ochilmadimi? Saytni Chrome'da oching va kompyuterda Telegram o'rnatilganini tekshiring.</span><a href="https://t.me/+${new URL(a.href).searchParams.get("phone")}" target="_blank" rel="noopener noreferrer">Telegram sahifasi</a><button type="button" aria-label="Yopish">✕</button>`;
+    const note = tgNote, close = () => note.remove();
+    note.querySelector("button").onclick = note.querySelector("a").onclick = close;
+    document.body.append(note);
+    setTimeout(close, 12000);
+  }, 2500);
+});
 
 // Brauzer xotirasi yopiq bo'lsa ham dastur ishlayveradi.
 export const store = {
@@ -87,7 +120,7 @@ function fullScreen({ hi, name, text, label, onGo, back }) {
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
   el.setAttribute("aria-label", hi);
-  el.innerHTML = `<div class="wel-in"><img class="wel-hand" src="v-270c88da76/wave.svg" alt=""><h1></h1><p></p><div class="wel-acts"><button class="btn grad wel-go" type="button">${label}</button>${back ? `<button class="btn wel-back" type="button">Qaytish</button>` : ""}</div><div class="err" role="alert"></div></div>`;
+  el.innerHTML = `<div class="wel-in"><img class="wel-hand" src="v-cc99aeb970/wave.svg" alt=""><h1></h1><p></p><div class="wel-acts"><button class="btn grad wel-go" type="button">${label}</button>${back ? `<button class="btn wel-back" type="button">Qaytish</button>` : ""}</div><div class="err" role="alert"></div></div>`;
   const b = document.createElement("span");
   b.textContent = `${name}!`;
   el.querySelector("h1").append(`${hi},`, document.createElement("br"), b);
