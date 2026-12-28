@@ -3,8 +3,9 @@ import { createChat } from "./chat.js";
 import { groupPage, groupsPage, resetGroups } from "./groups.js";
 import { $, esc, num, telText } from "./format.js";
 import { homeBusy, homePage, resetHome } from "./home.js";
-import { enter, jump, slidePill } from "./motion.js";
+import { arrive, enter, jump, slidePill } from "./motion.js";
 import "./place.js";
+import "./glass.js";
 import { ratingPage, resetRating } from "./rating.js";
 import { reportsPage, resetReports } from "./reports.js";
 import { activePage, allPage, archivePage, filterDue, keepShown, phoneColor, resetLists, shownStudent } from "./students.js";
@@ -396,7 +397,7 @@ addEventListener("hashchange", () => {
   // Sayt yangilangan bo'lsa, boshqa sahifaga o'tganda yangi kod olinadi. Yozib qo'yilgan izoh bo'lsa, yo'qolmasligi uchun kutiladi.
   if (outdated && user && !chat.hasDraft() && !studentDraft()) return location.reload();
   render();
-  jump(0);
+  arrive();
   // O'quvchi sahifasida faqat bo'lim almashsa, sahifa qayta chiqmaydi.
   const place = route().slice(0, 2).join("/");
   if (place !== lastPlace) enter();

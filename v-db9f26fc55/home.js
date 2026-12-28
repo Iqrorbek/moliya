@@ -24,7 +24,7 @@ export async function homePage(app, user) {
   const due = (day) => owingOn(db, day).length, owe = (day) => `Jami qarz: <span class="mini-pill">${som(owingOn(db, day).reduce((n, s) => n + s.debt, 0))}</span>`;
   const { active } = db.summary;
   const kpi = (color, ic, label, value, foot, attrs = "") => `<${attrs ? "a" : "div"} ${attrs} class="card kpi kpi-${color}"><div class="lb"><span class="kpi-ic">${icon(ic)}</span>${label}</div><div class="vl">${value}</div><div class="ft">${foot}</div></${attrs ? "a" : "div"}>`;
-  $("view").innerHTML = `<div class="hello card"><div><h1>${hi}, ${esc(user.firstName)}! <img class="wave" src="v-5035680ff0/wave.svg" alt=""></h1><p class="hello-msg">${esc(text)}</p><span class="chip">${icon("calendar", 16)}Bugun: ${dmy(db.date)} · ${user.admin ? "Admin" : "Menejer"}</span></div></div>
+  $("view").innerHTML = `<div class="hello card"><div><h1>${hi}, ${esc(user.firstName)}! <img class="wave" src="v-db9f26fc55/wave.svg" alt=""></h1><p class="hello-msg">${esc(text)}</p><span class="chip">${icon("calendar", 16)}Bugun: ${dmy(db.date)} · ${user.admin ? "Admin" : "Menejer"}</span></div></div>
     <div class="grid g4 mt">
       ${kpi("amber", "calendar", "Bugun to'lov qiladiganlar", num(due(db.date)), owe(db.date), 'href="#/faol" id="hm-due"')}
       ${kpi("red", "alert", "Umumiy qarzdorlar", num(active.count), `Jami qarz: <span class="mini-pill">${som(active.sum)}</span>`, 'href="#/faol" id="hm-all"')}

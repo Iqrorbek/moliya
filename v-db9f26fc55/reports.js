@@ -4,9 +4,9 @@ import { $, dateTime, dmy, esc, num, som, tel } from "./format.js";
 import { sized, twice } from "./home.js";
 import { loadActivity, monthEnd, monthNav, PERIODS, periodStart, shiftMonth } from "./rating.js";
 import { collected } from "./students.js";
-import { icon, picker, telegram } from "./ui.js";
+import { icon, picker, telegrams } from "./ui.js";
 
-const blank = () => ({ who: "", period: "day", card: "", debtMonth: "", bookMonth: "", bookDay: "", open: new Set() });
+const blank = () => ({ who: "", period: "day", day: "", card: "", debtMonth: "", bookMonth: "", bookDay: "", open: new Set() });
 let ui = blank();
 export const resetReports = () => { ui = blank(); };
 const KIND = { contact: `<span class="kbadge k-contact">Izoh</span>`, payment: `<span class="kbadge k-payment">To'lov</span>`, book: `<span class="kbadge k-book">Kitob</span>` };
@@ -18,15 +18,17 @@ export function reportsPage(app, head) {
   const { date } = app.db;
   ui.debtMonth ||= date.slice(0, 7);
   ui.bookMonth ||= date.slice(0, 7);
-  $("view").innerHTML = `${head("Hisobotlar")}<div class="toolbar" id="rp-bar"><div class="ssel" id="rp-who"></div><div class="seg" role="group" aria-label="Davr">${PERIODS.map(([k, t]) => `<button type="button" data-period="${k}">${t}</button>`).join("")}</div></div>
+  $("view").innerHTML = `${head("Hisobotlar")}<div class="toolbar" id="rp-bar"><div class="ssel" id="rp-who"></div><div class="seg" role="group" aria-label="Davr">${PERIODS.map(([k, t]) => `<button type="button" data-period="${k}">${t}</button>`).join("")}</div><input class="input day-pick" type="date" id="rp-day" max="${date}" aria-label="Kunni tanlash"></div>
     <div id="rp-work"><div class="card panel"><div class="empty" role="status">Yuklanmoqda…</div></div></div>
     <section class="card panel mt" id="rp-debt"></section><section class="card panel mt" id="rp-got"></section><section class="card panel mt" id="rp-books"></section><section class="card panel mt" id="rp-given"></section>`;
   let data = null, turn = 0;
   const show = () => work(app, $("rp-work"), data);
   const load = async () => {
-    for (const b of $("rp-bar").querySelectorAll("[data-period]")) { const on = b.dataset.period === ui.period; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+    for (const b of $("rp-bar").querySelectorAll("[data-period]")) { const on = !ui.day && b.dataset.period === ui.period; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+    $("rp-day").value = ui.day;
+    $("rp-day").classList.toggle("on", !!ui.day);
     const body = $("rp-work"), id = ++turn;
-    const a = await loadActivity(app, body, periodStart(ui.period, date), date);
+    const a = await loadActivity(app, body, ui.day || periodStart(ui.period, date), ui.day || date);
     if (!a || id !== turn || !body.isConnected) return;
     data = a;
     const sorted = [...a.staff].sort((x, y) => x.admin - y.admin || x.name.localeCompare(y.name));
@@ -36,7 +38,8 @@ export function reportsPage(app, head) {
   };
   const who = (items) => picker($("rp-who"), { label: "Xodim", all: "Hammasi", items, value: ui.who, onPick: (v) => { ui.who = v; if (data) show(); } });
   who([]);
-  $("rp-bar").onclick = (e) => { const b = e.target.closest("[data-period]"); if (b) { ui.period = b.dataset.period; load(); } };
+  $("rp-bar").onclick = (e) => { const b = e.target.closest("[data-period]"); if (b) { ui.period = b.dataset.period; ui.day = ""; load(); } };
+  $("rp-day").onchange = (e) => { ui.day = e.target.value > date ? "" : e.target.value; load(); };
   load();
   debtDays(app);
   collected(app, $("rp-got"), () => {});
@@ -64,7 +67,7 @@ function work(app, body, a) {
     contact: ["Bog'langan o'quvchilar", [...met.values()], [["Oxirgi vaqti", (e) => dateTime(e.at)], ...(all ? [who] : []), st, ["Izohlar soni", (e) => num(e.n)], ["Oxirgi izoh", text[1]]], "Bu davrda oddiy izoh yozilmagan."],
     payment: ["To'lov olib qolindi", pays, [at, ...(all ? [who] : []), st, ["Summa", (e) => `<b class="credit">${som(e.amount)}</b>`], ["To'lov turi", (e) => METHOD[e.method]], ["Holati", mark], text, ["Hisobotdan chiqarish", (e) => (e.mayRemove ? `<button class="btn sm danger" type="button" data-void="payment:${e.id}" aria-label="${esc(e.student)}: to'lovni hisobotdan chiqarish">✕</button>` : "")]], "Bu davrda to'lov yozilmagan."],
     book: ["Kitob berildi", books, [at, ...(all ? [who] : []), st, ["Kitob", (e) => esc(e.book)], ["Fani", (e) => esc(e.subject)], ["Hisobotdan chiqarish", (e) => (e.mayRemove ? `<button class="btn sm danger" type="button" data-void="book:${e.id}" aria-label="${esc(e.student)}: kitobni hisobotdan chiqarish">✕</button>` : "")]], "Bu davrda kitob berilmagan."],
-    debt: ["Hali to'lamaganlar", debtors, [["O'quvchi", (s) => student({ student_id: s.id, student: s.name })], ...(all ? [["Xodim", (s) => esc(db.managers[s.managerId] ?? "Biriktirilmagan")]] : []), ["Telefon raqam", (s) => tel(s.phone) + telegram(s.phone, s.name)], ["Qarzi", (s) => `<b class="debt">${som(s.debt)}</b>`], ["To'lov sanasi", (s) => dmy(s.payDate)]], "Qarzdor o'quvchi yo'q."],
+    debt: ["Hali to'lamaganlar", debtors, [["O'quvchi", (s) => student({ student_id: s.id, student: s.name })], ...(all ? [["Xodim", (s) => esc(db.managers[s.managerId] ?? "Biriktirilmagan")]] : []), ["Telefon raqam", (s) => tel(s.phone) + telegrams(s)], ["Qarzi", (s) => `<b class="debt">${som(s.debt)}</b>`], ["To'lov sanasi", (s) => dmy(s.payDate)]], "Qarzdor o'quvchi yo'q."],
   };
   const card = (k, color, ic, label, value, foot) => `<button type="button" class="card stat rep-card kpi-btn${ui.card === k ? " sel" : ""} kpi-${color}" data-card="${k}" aria-pressed="${ui.card === k}"><div class="lb"><span class="kpi-ic">${icon(ic)}</span>${label}</div><div class="vl">${value}</div><div class="ft">${foot}</div></button>`;
   const [title, rows, cols, empty] = LISTS[ui.card];
