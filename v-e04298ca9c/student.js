@@ -3,7 +3,7 @@ import { ask } from "./net.js";
 import { bookButton, composerHtml, createComposer, paymentParts, unsaved } from "./compose.js";
 import { $, balanceHtml, dateOf, dateTime, dmy, esc, MONTHS, num, som, tel, telText } from "./format.js";
 import { back as before, financiers } from "./students.js";
-import { icon, picker, telegram } from "./ui.js";
+import { call, icon, picker, sms, telegram } from "./ui.js";
 
 const TABS = [["", "Tahrirlash"], ["izohlar", "Izohlar"], ["tranzaksiyalar", "Tranzaksiyalar tarixi"], ["guruhlar", "Guruhlar"]];
 const STATES = { active: "Aktiv", archive: "Arxiv", "pro-archive": "Arxiv", new: "Yangi", graduated: "Bitirgan" };
@@ -63,7 +63,7 @@ function draw(p) {
   if (s.archived && p.tab === "guruhlar") p.tab = ""; // arxivdagining guruhi ko'rsatilmaydi
   const initials = [card.lastName, card.firstName].map((x) => [...x][0] ?? "").join("").toUpperCase();
   $("view").innerHTML = `<div class="card stu-head"><div class="stu-top"><div class="stu-avatar" aria-hidden="true">${esc(initials)}</div>
-      <div class="stu-id"><h1>${esc(s.name)}</h1><div>${tel(s.phone)}${telegram(s.phone, s.name)}</div></div>
+      <div class="stu-id"><h1>${esc(s.name)}</h1><div>${tel(s.phone)}${call(s.phone, s.name)}${sms(s.phone, s.name)}${telegram(s.phone, s.name)}</div></div>
       ${coverage(card, p.db.date)}
       <div class="stu-money"><div class="stu-chips" id="st-chips"></div><div id="st-debts"></div></div></div>
     <div class="stu-tabs">${TABS.filter(([k]) => k !== "guruhlar" || !s.archived).map(([k, t]) => `<button type="button" data-tab="${k}"${k === p.tab ? ' class="on" aria-current="page"' : ""}>${t}${k === "izohlar" ? ` <span class="tcount" id="st-count"></span>` : ""}</button>`).join("")}</div></div>
@@ -138,7 +138,7 @@ function editTab(p, message = "") {
   const drawPhones = (focus) => {
     const keys = shown();
     // Ism edu tizimda yozilgan bo'lsagina chiqadi va faqat o'qiladi; raqami yo'q bo'lsa ham ko'rinadi.
-    $("ed-phones").innerHTML = keys.map((k) => `<div class="sgrid">${names[k] ? field(`${k}Name`, `${WHO[k]}ning ismi`, names[k], "text", "disabled") : ""}${field(k, `${WHO[k]}ning raqami`, telText(phones[k]), "tel").replace(/<\/div>$/, () => `${telegram(card[k], WHO[k])}</div>`)}</div>`).join("");
+    $("ed-phones").innerHTML = keys.map((k) => `<div class="sgrid">${names[k] ? field(`${k}Name`, `${WHO[k]}ning ismi`, names[k], "text", "disabled") : ""}${field(k, `${WHO[k]}ning raqami`, telText(phones[k]), "tel").replace(/<\/div>$/, () => `${call(card[k], WHO[k])}${sms(card[k], WHO[k])}${telegram(card[k], WHO[k])}</div>`)}</div>`).join("");
     $("ed-add").hidden = keys.length === 2;
     if (focus) $(`ed-${focus}`).focus();
   };
