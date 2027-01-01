@@ -1,0 +1,31 @@
+/* Kunduzgi/tungi rejim tugmasi: metall tusli suyuq shisha. Ikki rejimda ham bir xil ko'rinadi. */
+.lq { --rim-l: rgba(255, 243, 228, .82); --ink: #17120f; --cream: #f3e6d6;
+  position: relative; flex: none; width: 84px; height: 36px; margin-left: auto; border-radius: 999px; cursor: pointer; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  border: 1px solid var(--rim-l); background: linear-gradient(112deg, #6b615a 0%, #514842 38%, #6f645b 66%, #b39a80 88%, #85776a 100%);
+  box-shadow: inset 0 2px 5px rgba(20, 14, 10, .5), inset 0 -1px 2px rgba(255, 236, 214, .35), 0 3px 10px -5px rgba(20, 14, 10, .55); }
+.lq input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+.lq:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Tomchi: oldingi cheti tez, orqasi sekinroq siljiydi, shuning uchun cho'zilib oqadi */
+.lq-drop { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px; right: 38px; border-radius: 999px; border: 1px solid var(--rim-l);
+  background: radial-gradient(120% 90% at 30% 0%, rgba(255, 240, 222, .34), transparent 60%), linear-gradient(150deg, #85796f, #5b514a 55%, #73675d);
+  box-shadow: 0 0 0 1px rgba(20, 14, 10, .28), 2px 2px 7px rgba(20, 14, 10, .5), inset 0 1px 1px rgba(255, 246, 234, .5), inset 0 -3px 6px rgba(20, 14, 10, .3); }
+.lq input:checked + .lq-drop { left: 38px; right: 2px; }
+.lq svg { position: absolute; top: 50%; width: 20px; height: 20px; margin-top: -10px; fill: none; stroke: var(--cream); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.lq-sun { left: 12px; }
+.lq-moon { right: 12px; }
+.lq input:not(:checked) ~ .lq-sun, .lq input:checked ~ .lq-moon { stroke: var(--ink); fill: var(--ink); stroke-width: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .lq-drop { transition: left .36s cubic-bezier(.3, .7, .2, 1), right .72s cubic-bezier(.62, .02, .2, 1.12), top .25s, bottom .25s; }
+  .lq input:checked + .lq-drop { transition: right .36s cubic-bezier(.3, .7, .2, 1), left .72s cubic-bezier(.62, .02, .2, 1.12), top .25s, bottom .25s; }
+  .lq:active .lq-drop { top: 4px; bottom: 4px; right: 31px; }
+  .lq:active input:checked + .lq-drop { left: 31px; right: 2px; }
+  .lq svg { transition: stroke .35s, fill .35s; }
+}
+/* Rang almashayotganda sahifaning ikki surati ustma-ust turadi, faqat yangisi halqa bo'lib ochiladi */
+.pour::view-transition-old(root), .pour::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.pour::view-transition-old(root) { z-index: 1; }
+.pour::view-transition-new(root) { z-index: 2; }
+/* Sariq raqam ustidagi yozuv tungi rejimda ham to'q qoladi */
+html.dark .ph.yellow { color: #0f172a; }
+@media (max-width: 800px) { .hist-nav .lq { display: none; } }
+@media print { .lq { display: none; } html.dark .ph.yellow { color: inherit; } }

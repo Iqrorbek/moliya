@@ -2,7 +2,7 @@ import { glide } from "./motion.js";
 import { ask } from "./net.js";
 /** O'quvchilar, Aktiv qarzdorlar va Arxiv qarzdorlar: bitta jadval, uch xil ro'yxat. */
 import { $, balanceHtml, dateOf, dmy, esc, matches, MONTHS, num, som, tel } from "./format.js";
-import { call, icon, picker } from "./ui.js";
+import { icon, picker } from "./ui.js";
 
 const ROWS = [10, 20, 50, 100];
 let perPage = 10; // har doim 10 tadan boshlanadi; o'zgartirilsa, sahifa yangilanguncha turadi
@@ -55,7 +55,7 @@ function table(db, key, rows, start, empty) {
     <td class="cb"><input type="checkbox" data-pick="${esc(s.id)}" aria-label="${esc(s.name)}: tanlash"></td>
     <td class="muted">${start + i + 1}</td>
     <td><a href="#/oquvchi/${encodeURIComponent(s.id)}">${esc(s.name)}</a>${key === "oquvchilar" && s.createdAt > fresh ? ` <span class="new-tag">Yangi</span>` : ""}</td>
-    <td>${s.phone ? `<span class="ph ${phoneColor(db, s)}" data-ph="${esc(s.id)}">${tel(s.phone)}</span>${call(s.phone, s.name)}` : ""}</td>
+    <td>${s.phone ? `<span class="ph ${phoneColor(db, s)}" data-ph="${esc(s.id)}">${tel(s.phone)}</span>` : ""}</td>
     <td>${balanceHtml(s)}</td>
     <td>${dmy(s.payDate)}</td>
     ${extra.map(([, f]) => `<td>${f(s, db)}</td>`).join("")}
