@@ -49,6 +49,15 @@ function grow(el, delay) {
     play(b, [{ transform: up ? "scaleY(0)" : "scaleX(0)" }, { transform: "none" }], { duration: 1100, delay: delay + 150 + Math.min(i++, 14) * 45 });
   }
 }
+// Jadval qatorlari chapdan sirg'alib, birin-ketin chiqadi. Har jadval faqat bir marta.
+const lined = new WeakSet();
+function rows(el, delay) {
+  for (const body of el.querySelectorAll("tbody")) {
+    if (lined.has(body) || body.rows.length < 2) continue;
+    lined.add(body);
+    [...body.rows].slice(0, 14).forEach((tr, i) => play(tr, [{ opacity: 0, transform: "translateX(-26px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: delay + i * 38 }));
+  }
+}
 function show(el) {
   seen.unobserve(el);
   if (calm.matches || document.hidden) return;
@@ -59,6 +68,7 @@ function show(el) {
   if (el.matches(TITLES)) return play(el, [{ clipPath: "inset(0 0 100% 0)", transform: "translateY(60%)" }, { clipPath: "inset(-20% -5% -20% -5%)", transform: "none" }], { duration: 950, delay });
   play(el, [{ opacity: 0, transform: "translateY(56px) scale(.975)" }, { opacity: 1, transform: "none" }], { duration: 950, delay });
   grow(el, delay);
+  rows(el, delay + 120);
 }
 const seen = new IntersectionObserver((items) => { for (const x of items) if (x.isIntersecting) show(x.target); }, { rootMargin: "0px 0px -6% 0px" });
 function scan(root) {
@@ -91,7 +101,7 @@ new MutationObserver((records) => {
     if (![...r.removedNodes].some(waited)) continue;
     for (const n of r.addedNodes) if (n.nodeType === 1 && n.isConnected && !waited(n)) {
       scan(n);
-      if (n.parentElement.closest(BLOCKS)) grow(n, 0);
+      if (n.parentElement.closest(BLOCKS) && !document.hidden) { grow(n, 0); rows(n, 0); }
     }
   }
 }).observe(view, { childList: true, subtree: true });
