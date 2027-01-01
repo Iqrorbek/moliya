@@ -38,7 +38,7 @@ export function glide(el, nearest = false) {
 const BLOCKS = ".card, .tbl-wrap, .toolbar, .sub-tabs";
 const TITLES = ".head h1, .hello h1, .stu-id h1";
 const BARS = ".hb-fill, .exp-bar > div, .chart .bar .col, .cp-bar";
-let entering = false, end, queue = 0, resetAt = 0, titled = false;
+let entering = false, since = 0, end, queue = 0, resetAt = 0, titled = false;
 // Brauzer kadr chizmay qo'ysa ham harakat boshida qotib qolmasin: vaqti o'tgach blok baribir ko'rinadi.
 const play = (el, frames, opt) => { const a = el.animate(frames, { easing: EXPO, fill: "backwards", ...opt }); setTimeout(() => a.finish(), opt.delay + opt.duration + 150); };
 function grow(el, delay) {
@@ -47,6 +47,15 @@ function grow(el, delay) {
     const up = b.matches(".chart .bar .col, .cp-bar");
     b.style.transformOrigin = up ? "bottom" : "left";
     play(b, [{ transform: up ? "scaleY(0)" : "scaleX(0)" }, { transform: "none" }], { duration: 1100, delay: delay + 150 + Math.min(i++, 14) * 45 });
+  }
+}
+// Jadval qatorlari chapdan sirg'alib, birin-ketin chiqadi. Har jadval faqat bir marta.
+const lined = new WeakSet();
+function rows(el, delay) {
+  for (const body of el.querySelectorAll("tbody")) {
+    if (lined.has(body) || body.rows.length < 2) continue;
+    lined.add(body);
+    [...body.rows].slice(0, 14).forEach((tr, i) => play(tr, [{ opacity: 0, transform: "translateX(-26px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: delay + i * 65 }));
   }
 }
 function show(el) {
@@ -59,6 +68,7 @@ function show(el) {
   if (el.matches(TITLES)) return play(el, [{ clipPath: "inset(0 0 100% 0)", transform: "translateY(60%)" }, { clipPath: "inset(-20% -5% -20% -5%)", transform: "none" }], { duration: 950, delay });
   play(el, [{ opacity: 0, transform: "translateY(56px) scale(.975)" }, { opacity: 1, transform: "none" }], { duration: 950, delay });
   grow(el, delay);
+  rows(el, delay + 320); // avval jadvalning o'zi joyiga keladi
 }
 const seen = new IntersectionObserver((items) => { for (const x of items) if (x.isIntersecting) show(x.target); }, { rootMargin: "0px 0px -6% 0px" });
 function scan(root) {
@@ -78,6 +88,7 @@ export function enter() {
   titled = false;
   queue = 0;
   entering = !calm.matches;
+  since = performance.now();
   if (!entering) return;
   scan(view);
   end = setTimeout(() => { entering = false; }, 9000); // edu sekin javob bersa ham cheksiz kutmaydi
@@ -89,9 +100,12 @@ new MutationObserver((records) => {
   if (!entering) return;
   for (const r of records) {
     if (![...r.removedNodes].some(waited)) continue;
+    // Bo'sh jadval allaqachon ko'rinib turgan bo'lsa, u qimirlamaydi: faqat qatorlar keladi.
+    const still = performance.now() - since > 350 && !document.hidden && [...r.removedNodes].some((n) => n.nodeType === 1 && (n.matches(".tbl-wrap") || n.querySelector(".tbl-wrap")));
     for (const n of r.addedNodes) if (n.nodeType === 1 && n.isConnected && !waited(n)) {
+      if (still && n.matches(".tbl-wrap") && n.getBoundingClientRect().top < innerHeight * 0.94) { rows(n.parentElement, 0); continue; }
       scan(n);
-      if (n.parentElement.closest(BLOCKS)) grow(n, 0);
+      if (n.parentElement.closest(BLOCKS) && !document.hidden) { grow(n, 0); rows(n, 0); }
     }
   }
 }).observe(view, { childList: true, subtree: true });
