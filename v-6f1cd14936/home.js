@@ -1,6 +1,7 @@
 /** Bosh sahifa: salomlashish, to'rtta karta, qarz o'zgarishi, berilgan kitoblar va kitob xaridlari. */
 import { call } from "./compose.js";
 import { $, dmy, esc, MONTHS, nextDay, num, som } from "./format.js";
+import { arrived } from "./motion.js";
 import { owingOn } from "./students.js";
 import { greeting, icon } from "./ui.js";
 
@@ -24,7 +25,7 @@ export async function homePage(app, user) {
   const due = (day) => owingOn(db, day).length, owe = (day) => `Jami qarz: <span class="mini-pill">${som(owingOn(db, day).reduce((n, s) => n + s.debt, 0))}</span>`;
   const { active } = db.summary;
   const kpi = (color, ic, label, value, foot, attrs = "") => `<${attrs ? "a" : "div"} ${attrs} class="card kpi kpi-${color}"><div class="lb"><span class="kpi-ic">${icon(ic)}</span>${label}</div><div class="vl">${value}</div><div class="ft">${foot}</div></${attrs ? "a" : "div"}>`;
-  $("view").innerHTML = `<div class="hello card"><div><h1>${hi}, ${esc(user.firstName)}! <img class="wave" src="v-2f217dfb9c/wave.svg" alt=""></h1><p class="hello-msg">${esc(text)}</p><span class="chip">${icon("calendar", 16)}Bugun: ${dmy(db.date)} · ${user.admin ? "Admin" : "Menejer"}</span></div></div>
+  $("view").innerHTML = `<div class="hello card"><div><h1>${hi}, ${esc(user.firstName)}! <img class="wave" src="v-6f1cd14936/wave.svg" alt=""></h1><p class="hello-msg">${esc(text)}</p><span class="chip">${icon("calendar", 16)}Bugun: ${dmy(db.date)} · ${user.admin ? "Admin" : "Menejer"}</span></div></div>
     <div class="grid g4 mt">
       ${kpi("amber", "calendar", "Bugun to'lov qiladiganlar", num(due(db.date)), owe(db.date), 'href="#/faol" id="hm-due"')}
       ${kpi("red", "alert", "Umumiy qarzdorlar", num(active.count), `Jami qarz: <span class="mini-pill">${som(active.sum)}</span>`, 'href="#/faol" id="hm-all"')}
@@ -62,6 +63,7 @@ function paint(app, r) {
     : `<div class="bk-scroll" tabindex="0" role="group" aria-label="Bugun berilgan kitoblar soni"><div class="chart"><div class="gridlines"><i></i><i></i><i></i><i></i></div><div class="bars">${rows.map((b) => `<div class="bar" title="${esc(b.name)}, ${esc(b.subject)}"><div class="n">${num(b.count)}</div><div class="col${b.count ? "" : " zero"}" data-h="${Math.round((b.count / max) * 125)}"></div><div class="m">${esc(b.name)}</div></div>`).join("")}</div></div></div>`}`;
   for (const el of $("hm-given").querySelectorAll("[data-h]")) el.style.height = `${el.dataset.h}px`;
   buyPanel(app, r);
+  for (const id of ["hm-books", "hm-delta", "hm-buy"]) arrived($(id));
 }
 
 function buyPanel(app, r, all = false) {

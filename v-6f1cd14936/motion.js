@@ -1,5 +1,6 @@
 /** Lenis uslubidagi harakat: mayin aylantirish, bloklarning suzib chiqishi, ustunlarning o'sishi, tepaga qaytish halqasi.
  *  Bloklar CSS bilan yashirilmaydi (faqat el.animate), shuning uchun ma'lumot hech qachon ko'rinmay qolmaydi. */
+import { num } from "./format.js";
 import Lenis from "./lenis.js";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -38,7 +39,7 @@ export function glide(el, nearest = false) {
 const BLOCKS = ".card, .tbl-wrap, .toolbar, .sub-tabs";
 const TITLES = ".head h1, .hello h1, .stu-id h1";
 const BARS = ".hb-fill, .exp-bar > div, .chart .bar .col, .cp-bar";
-let entering = false, end, queue = 0, resetAt = 0, titled = false;
+let entering = false, since = 0, end, queue = 0, resetAt = 0, titled = false;
 // Brauzer kadr chizmay qo'ysa ham harakat boshida qotib qolmasin: vaqti o'tgach blok baribir ko'rinadi.
 const play = (el, frames, opt) => { const a = el.animate(frames, { easing: EXPO, fill: "backwards", ...opt }); setTimeout(() => a.finish(), opt.delay + opt.duration + 150); };
 function grow(el, delay) {
@@ -49,8 +50,50 @@ function grow(el, delay) {
     play(b, [{ transform: up ? "scaleY(0)" : "scaleX(0)" }, { transform: "none" }], { duration: 1100, delay: delay + 150 + Math.min(i++, 14) * 45 });
   }
 }
+// Jadval qatorlari chapdan sirg'alib, birin-ketin chiqadi. Har jadval faqat bir marta.
+const lined = new WeakSet();
+function rows(el, delay) {
+  for (const body of el.querySelectorAll("tbody")) {
+    if (lined.has(body) || body.rows.length < 2) continue;
+    lined.add(body);
+    [...body.rows].slice(0, 14).forEach((tr, i) => play(tr, [{ opacity: 0, transform: "translateX(-26px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: delay + i * 65 }));
+  }
+}
+// Katta raqamlar noldan sanalib chiqadi. Oxirida har doim asl yozuv turadi; yozuv shu payt yangilansa, sanash darrov to'xtaydi.
+const NUMS = ".vl, .pur-stats b, .ach-box b, #hm-books", COUNT = 1300;
+function count(box, delay) {
+  for (const node of box.childNodes) {
+    const m = node.nodeType === 3 && /^(\s*)(\d{1,3}(?:\u00a0\d{3})*)(\s.*)?$/s.exec(node.data);
+    if (!m) continue;
+    const full = node.data, goal = Number(m[2].replace(/\D/g, "")), t0 = performance.now() + delay;
+    if (goal < 2) continue;
+    let mine = full;
+    const put = (t) => node.data === mine && ((node.data = mine = t), true);
+    const step = (now) => {
+      const k = Math.min(Math.max((now - t0) / COUNT, 0), 1);
+      if (k === 1) return void put(full);
+      if (put(m[1] + num(goal * (1 - (1 - k) ** 3)) + (m[3] ?? ""))) requestAnimationFrame(step);
+    };
+    step(performance.now());
+    setTimeout(() => put(full), delay + COUNT + 150);
+  }
+}
+const told = new Set(), shown = new WeakSet();
+function counts(root, delay) {
+  const all = [...root.querySelectorAll(NUMS)];
+  if (root.matches(NUMS)) all.push(root);
+  if (all.length) for (const e of [root, ...all]) if (e.id && /\d/.test(e.textContent)) told.add(e.id); // "…" hali raqam emas
+  for (const b of all) count(b, delay);
+}
+/** Serverdan keyin kelgan raqamlar uchun: sahifaga har kirilganda bir marta sanaladi, saqlagandan keyin qayta sanalmaydi. */
+export function arrived(root) {
+  let block = root;
+  while (block && !shown.has(block)) block = block.parentElement;
+  if (block && entering && !document.hidden && !told.has(root.id)) counts(root, 0); // ko'rinmagan blok o'zi chiqqanda sanaladi
+}
 function show(el) {
   seen.unobserve(el);
+  shown.add(el);
   if (calm.matches || document.hidden) return;
   const now = performance.now();
   if (now > resetAt) queue = 0;
@@ -59,6 +102,8 @@ function show(el) {
   if (el.matches(TITLES)) return play(el, [{ clipPath: "inset(0 0 100% 0)", transform: "translateY(60%)" }, { clipPath: "inset(-20% -5% -20% -5%)", transform: "none" }], { duration: 950, delay });
   play(el, [{ opacity: 0, transform: "translateY(56px) scale(.975)" }, { opacity: 1, transform: "none" }], { duration: 950, delay });
   grow(el, delay);
+  counts(el, delay + 100);
+  rows(el, delay + 320); // avval jadvalning o'zi joyiga keladi
 }
 const seen = new IntersectionObserver((items) => { for (const x of items) if (x.isIntersecting) show(x.target); }, { rootMargin: "0px 0px -6% 0px" });
 function scan(root) {
@@ -76,8 +121,10 @@ export function enter() {
   clearTimeout(end);
   seen.disconnect();
   titled = false;
+  told.clear();
   queue = 0;
   entering = !calm.matches;
+  since = performance.now();
   if (!entering) return;
   scan(view);
   end = setTimeout(() => { entering = false; }, 9000); // edu sekin javob bersa ham cheksiz kutmaydi
@@ -89,9 +136,12 @@ new MutationObserver((records) => {
   if (!entering) return;
   for (const r of records) {
     if (![...r.removedNodes].some(waited)) continue;
+    // Bo'sh jadval allaqachon ko'rinib turgan bo'lsa, u qimirlamaydi: faqat qatorlar keladi.
+    const still = performance.now() - since > 350 && !document.hidden && [...r.removedNodes].some((n) => n.nodeType === 1 && (n.matches(".tbl-wrap") || n.querySelector(".tbl-wrap")));
     for (const n of r.addedNodes) if (n.nodeType === 1 && n.isConnected && !waited(n)) {
+      if (still && n.matches(".tbl-wrap") && n.getBoundingClientRect().top < innerHeight * 0.94) { rows(n.parentElement, 0); continue; }
       scan(n);
-      if (n.parentElement.closest(BLOCKS)) grow(n, 0);
+      if (n.parentElement.closest(BLOCKS) && !document.hidden) { grow(n, 0); counts(n, 0); rows(n, 0); }
     }
   }
 }).observe(view, { childList: true, subtree: true });
