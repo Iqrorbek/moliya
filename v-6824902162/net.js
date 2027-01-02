@@ -5,6 +5,8 @@ const token = {
   get() { try { return localStorage.getItem("moliya-kirish") || memory; } catch { return memory; } },
   set(v) { memory = v; try { if (v) localStorage.setItem("moliya-kirish", v); else localStorage.removeItem("moliya-kirish"); } catch { /* sahifa yopilguncha ishlaydi */ } },
 };
+/** Chiqish bosilganda belgi o'chadi. Kirish oynasida belgi hali tursa, demak kirish muddati tugagan. */
+export const expired = () => !!token.get();
 async function send(url, options = {}) {
   if (!SERVER) return fetch(url, options);
   const mark = token.get();

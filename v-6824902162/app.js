@@ -1,4 +1,4 @@
-import { ask, outdated } from "./net.js";
+import { ask, outdated, expired } from "./net.js";
 import { createChat } from "./chat.js";
 import { groupPage, groupsPage, resetGroups } from "./groups.js";
 import { $, esc, num, telText } from "./format.js";
@@ -220,6 +220,7 @@ function showLogin() {
   $("view").innerHTML = "";
   $("app").hidden = true;
   $("login").hidden = false;
+  $("login-error").textContent = expired() ? "Kirish muddati tugagan. Raqam va parolingiz bilan qayta kiring." : "";
   $("phone").focus();
 }
 
